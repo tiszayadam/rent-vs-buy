@@ -84,12 +84,10 @@ class WealthModel:
         if self.scenario.mode == MODE_LET_VS_INVEST:
             letting = self.scenario.letting
             assert letting is not None
-            initial = letting.initial_rent
-        else:
-            renting = self.scenario.renting
-            assert renting is not None
-            initial = renting.current_rent
-        return self._indexed_rent(initial, month)
+            return letting.rent_received(self._indexed_rent(letting.initial_rent, month))
+        renting = self.scenario.renting
+        assert renting is not None
+        return self._indexed_rent(renting.current_rent, month)
 
     def _buy_to_let_cashflow(
         self,
@@ -100,7 +98,9 @@ class WealthModel:
     ) -> float:
         if month == 0:
             return buying.down_payment + buying.transfer_duty + buying.lawyer_admin_cost
-        return _instalment(mortgage, month) - self._indexed_rent(letting.initial_rent, month)
+        return _instalment(mortgage, month) - letting.rent_received(
+            self._indexed_rent(letting.initial_rent, month)
+        )
 
     def _cashflows(self, month: int) -> tuple[float, float]:
         buying = self.scenario.buying

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 TRANSFER_DUTY_RATE = 0.04
 MIN_DOWN_PAYMENT_RATE = 0.10
 DEFAULT_LAWYER_ADMIN_RATE = 0.01
+DEFAULT_OCCUPANCY_RATE = 0.95
 
 MODE_RENT_VS_BUY = "rent_vs_buy"
 MODE_LET_VS_INVEST = "let_vs_invest"
@@ -73,10 +74,17 @@ class RentingParameters:
 @dataclass
 class LettingParameters:
     initial_rent: float
+    occupancy_rate: float = DEFAULT_OCCUPANCY_RATE
 
     def __post_init__(self) -> None:
         if self.initial_rent < 0:
             raise ValueError("initial_rent must be non-negative")
+        if self.occupancy_rate < 0 or self.occupancy_rate > 1:
+            raise ValueError("occupancy_rate must be between 0 and 1")
+
+    def rent_received(self, indexed_gross: float) -> float:
+        """Gross indexed rent scaled by occupancy (vacancy / turnover)."""
+        return indexed_gross * self.occupancy_rate
 
 
 @dataclass

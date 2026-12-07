@@ -40,7 +40,7 @@ Derived: `loan_amount = purchase_price - down_payment`, `transfer_duty = purchas
 
 **Renting** (`RentingParameters`, rent-vs-buy only): `deposit`, `current_rent` (monthly HUF).
 
-**Letting** (`LettingParameters`): `initial_rent` (monthly HUF received). No tenant deposit. Used in let-vs-invest (one house) and house-vs-house (both houses).
+**Letting** (`LettingParameters`): `initial_rent` (monthly HUF if fully occupied) and `occupancy_rate` (default 95%, user-editable). No tenant deposit. Used in let-vs-invest (one house) and house-vs-house (both houses). Rent-vs-buy tenant rent is not scaled by occupancy.
 
 **Two-house** (`buying` / `letting` = house A, `buying_b` / `letting_b` = house B). Shared leftover equity-return path and the same nominal house/rent indices.
 
@@ -51,13 +51,14 @@ Derived: `loan_amount = purchase_price - down_payment`, `transfer_duty = purchas
 - `TRANSFER_DUTY_RATE = 0.04` (not user-editable). In the UI this is labelled as Hungarian *vagyonszerzési illeték*.
 - `MIN_DOWN_PAYMENT_RATE = 0.10`
 - `DEFAULT_LAWYER_ADMIN_RATE = 0.01` (UI default; the rate itself is editable)
+- `DEFAULT_OCCUPANCY_RATE = 0.95` (UI default for letting; the rate itself is editable)
 
 ## Model rules (do not drift)
 
 Positive cashflow = net outflow. Rent received on the let path reduces (or reverses) the landlord’s monthly outflow.
 
 - Month 0: house path pays down payment + transfer duty + lawyer/admin cost. Rent-vs-buy: renter pays deposit. Let-vs-invest: the cash account pays nothing. House-vs-house: each house pays its own down payment + duty + lawyer/admin. No mortgage payment and no rent yet. Lawyer/admin does not change the loan amount.
-- Months 1…N: house path pays the constant fully amortizing instalment (principal + interest, monthly rate = annual / 12) while the loan is outstanding, else 0. Rent-vs-buy: renter pays `current_rent * R_y / R_0` with `y = (month - 1) // 12`. Let-vs-invest: landlord *receives* `initial_rent * R_y / R_0`, so net house-path cashflow is instalment minus rent; cash account cashflow is 0. House-vs-house: each house’s net cashflow is instalment minus its own indexed rent. `R` is the yearly nominal rent index (last value held if the horizon runs past the series).
+- Months 1…N: house path pays the constant fully amortizing instalment (principal + interest, monthly rate = annual / 12) while the loan is outstanding, else 0. Rent-vs-buy: renter pays `current_rent * R_y / R_0` with `y = (month - 1) // 12`. Let-vs-invest: landlord *receives* `initial_rent * R_y / R_0 * occupancy_rate` (a constant occupancy haircut, not random vacant months); net house-path cashflow is instalment minus that rent; cash account cashflow is 0. House-vs-house: each house’s net cashflow is instalment minus its own occupancy-scaled indexed rent. `R` is the yearly nominal rent index (last value held if the horizon runs past the series).
 - Leftover: compare net outflows each stage; the cheaper path (smaller outflow / larger inflow) invests the difference. Grow existing investment balances first at that year’s equity return (`(1 + r_y)**(1/12) - 1` with `y = (month - 1) // 12`, last `r` held past the series), then add that month's leftover.
 - House value: `purchase_price * (H_m / H_0) * (1 - amortization_and_repairs) ** (month / 12)`. `H_m` is the nominal house index linearly interpolated between yearly points. Amortization/repairs are a value haircut, not a cash cost. Two-house mode uses each house’s own purchase price and amort rate on the shared index.
 - Remaining principal after `month` payments; ~0 after that house’s last payment.
@@ -76,7 +77,7 @@ API: `WealthModel(scenario).at(month)` or `.timeline()`.
 - Parameters live on the **main page** (three columns: Buying, Renting or Letting, Investment), not a sidebar.
 - HUF **inputs** use Streamlit `st.number_input` so +/- sit inside the field (native spinbuttons). Native HTML number fields cannot show `70 000 000` grouping; captions, metrics, and the chart axis use space-separated thousands via `format_grouped`.
 - Default steps: purchase/down ±1 000 000; deposit/rent ±10 000; percents ±0.1; years ±1.
-- Defaults: purchase 70 000 000, down 15 000 000, mortgage 25 years at 3%, amort/repairs 1%, lawyer+admin 1% of purchase price, deposit 500 000, rent 250 000, equity return 8%/year (2026 YTD history 12%), inflation 3%/year, real rent/house indices 100.
+- Defaults: purchase 70 000 000, down 15 000 000, mortgage 25 years at 3%, amort/repairs 1%, lawyer+admin 1% of purchase price, occupancy 95% (letting only), deposit 500 000, rent 250 000, equity return 8%/year (2026 YTD history 12%), inflation 3%/year, real rent/house indices 100.
 - Chart: real wealth vs years (2027 HUF); Plotly `separators=". "` and grouped HUF ticks. Series names follow the mode (Buying/Renting, Buy-to-let/Investment account, or House A/House B).
 
 ## What not to do

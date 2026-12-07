@@ -15,6 +15,7 @@ from indices.tab import (
 from model import WealthModel
 from parameters import (
     DEFAULT_LAWYER_ADMIN_RATE,
+    DEFAULT_OCCUPANCY_RATE,
     MIN_DOWN_PAYMENT_RATE,
     MODE_HOUSE_VS_HOUSE,
     MODE_LET_VS_INVEST,
@@ -106,7 +107,7 @@ The two paths face the same cash choice at each stage. Whoever has the smaller n
 
 - **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
-- **Each month:** the constant fully amortizing mortgage instalment *minus* rent received. Rent received starts at the initial monthly rent and then follows the **nominal rent index** $R$ (months 1–12 use year 0, then one step per year). If rent exceeds the instalment, that month is a net inflow.
+- **Each month:** the constant fully amortizing mortgage instalment *minus* rent received. Rent received starts at the initial monthly rent, follows the **nominal rent index** $R$ (months 1–12 use year 0, then one step per year), and is then scaled by occupancy (default 95%) so vacancy and tenant turnover reduce income every month. If rent exceeds the instalment, that month is a net inflow.
 
 House value at month $m$ follows the **nominal house index** $H$ from the Expected indices tab (linearly interpolated between yearly points), with amortization and repairs as a value haircut:
 
@@ -159,8 +160,8 @@ The two paths face the same cash choice at each stage. Whoever has the smaller n
 
 - **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of that house’s purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
-- **Each month (while the mortgage runs):** the constant fully amortizing instalment *minus* rent received. Rent received starts at that house’s initial monthly rent and then follows the **nominal rent index** $R$. If rent exceeds the instalment, that month is a net inflow.
-- **Each month (after that house’s mortgage ends):** minus rent received (a net inflow).
+- **Each month (while the mortgage runs):** the constant fully amortizing instalment *minus* rent received. Rent received starts at that house’s initial monthly rent, follows the **nominal rent index** $R$, and is scaled by that house’s occupancy (default 95%). If rent exceeds the instalment, that month is a net inflow.
+- **Each month (after that house’s mortgage ends):** minus occupancy-scaled rent received (a net inflow).
 
 House value at month $m$ follows the shared **nominal house index** $H$ from the Expected indices tab:
 
@@ -168,7 +169,7 @@ $$
 \\text{purchase price} \\times \\frac{H_m}{H_0} \\times (1 - \\text{amortization and repairs})^{m/12}.
 $$
 
-Amortization and repairs reduce house *value*; they are not a separate cash outflow. Each house has its own purchase price, mortgage, rent, amortization rate, and lawyer/admin rate.
+Amortization and repairs reduce house *value*; they are not a separate cash outflow. Each house has its own purchase price, mortgage, rent, occupancy, amortization rate, and lawyer/admin rate.
 
 **Leftover cash**
 
@@ -204,7 +205,8 @@ def render_investment_house_inputs(
     default_amort_pct: float,
     default_lawyer_admin_pct: float,
     default_rent: float,
-) -> tuple[float, float, int, float, float, float, float]:
+    default_occupancy_pct: float,
+) -> tuple[float, float, int, float, float, float, float, float]:
     st.header(header)
     purchase_price = st.number_input(
         "Purchase price (HUF)",
@@ -270,6 +272,20 @@ def render_investment_house_inputs(
         format="%.0f",
         key=f"{key_prefix}_rent",
     )
+    occupancy_pct = st.number_input(
+        "Occupancy (% of time rented)",
+        min_value=0.0,
+        max_value=100.0,
+        value=default_occupancy_pct,
+        step=0.1,
+        format="%.1f",
+        key=f"{key_prefix}_occupancy",
+    )
+    st.caption(
+        f"Rent received after occupancy is "
+        f"{format_grouped(initial_rent * occupancy_pct / 100)} HUF / month "
+        f"at the initial rent (vacancy and tenant turnover)."
+    )
     st.caption(
         f"Transfer duty (vagyonszerzési illeték) is fixed at {TRANSFER_DUTY_RATE:.0%} of purchase price "
         f"({format_grouped(purchase_price * TRANSFER_DUTY_RATE)} HUF)."
@@ -283,6 +299,7 @@ def render_investment_house_inputs(
         amort_pct,
         lawyer_admin_pct,
         initial_rent,
+        occupancy_pct,
     )
 
 
@@ -319,6 +336,7 @@ def render_wealth_tab() -> None:
                 amort_a_pct,
                 lawyer_a_pct,
                 rent_a,
+                occupancy_a_pct,
             ) = render_investment_house_inputs(
                 "House A",
                 key_prefix="house_a",
@@ -329,6 +347,7 @@ def render_wealth_tab() -> None:
                 default_amort_pct=1.0,
                 default_lawyer_admin_pct=DEFAULT_LAWYER_ADMIN_RATE * 100,
                 default_rent=250_000.0,
+                default_occupancy_pct=DEFAULT_OCCUPANCY_RATE * 100,
             )
         with col_b:
             (
@@ -339,6 +358,7 @@ def render_wealth_tab() -> None:
                 amort_b_pct,
                 lawyer_b_pct,
                 rent_b,
+                occupancy_b_pct,
             ) = render_investment_house_inputs(
                 "House B",
                 key_prefix="house_b",
@@ -349,6 +369,7 @@ def render_wealth_tab() -> None:
                 default_amort_pct=1.0,
                 default_lawyer_admin_pct=DEFAULT_LAWYER_ADMIN_RATE * 100,
                 default_rent=220_000.0,
+                default_occupancy_pct=DEFAULT_OCCUPANCY_RATE * 100,
             )
         with inv_col:
             st.header("Investment")
@@ -421,7 +442,20 @@ def render_wealth_tab() -> None:
                     step=10_000.0,
                     format="%.0f",
                 )
-                st.caption("Rent received follows the nominal rent index on the Expected indices tab.")
+                occupancy_pct = st.number_input(
+                    "Occupancy (% of time rented)",
+                    min_value=0.0,
+                    max_value=100.0,
+                    value=DEFAULT_OCCUPANCY_RATE * 100,
+                    step=0.1,
+                    format="%.1f",
+                )
+                st.caption(
+                    f"Rent received after occupancy is "
+                    f"{format_grouped(initial_rent * occupancy_pct / 100)} HUF / month "
+                    f"at the initial rent (vacancy and tenant turnover)."
+                )
+                st.caption("Gross rent follows the nominal rent index on the Expected indices tab.")
             else:
                 st.header("Renting")
                 deposit = st.number_input(
@@ -463,7 +497,10 @@ def render_wealth_tab() -> None:
                 investment_return_pct=equity_return_pct,
                 nominal_house_index=house_index,
                 nominal_rent_index=rent_index,
-                letting=LettingParameters(initial_rent=rent_a),
+                letting=LettingParameters(
+                    initial_rent=rent_a,
+                    occupancy_rate=occupancy_a_pct / 100,
+                ),
                 buying_b=BuyingParameters(
                     purchase_price=purchase_b,
                     down_payment=down_b,
@@ -472,7 +509,10 @@ def render_wealth_tab() -> None:
                     amortization_and_repairs_rate=amort_b_pct / 100,
                     lawyer_admin_rate=lawyer_b_pct / 100,
                 ),
-                letting_b=LettingParameters(initial_rent=rent_b),
+                letting_b=LettingParameters(
+                    initial_rent=rent_b,
+                    occupancy_rate=occupancy_b_pct / 100,
+                ),
             )
         else:
             buying = BuyingParameters(
@@ -489,7 +529,10 @@ def render_wealth_tab() -> None:
                     investment_return_pct=equity_return_pct,
                     nominal_house_index=house_index,
                     nominal_rent_index=rent_index,
-                    letting=LettingParameters(initial_rent=initial_rent),
+                    letting=LettingParameters(
+                        initial_rent=initial_rent,
+                        occupancy_rate=occupancy_pct / 100,
+                    ),
                 )
             else:
                 scenario = Scenario(
