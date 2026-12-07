@@ -1,7 +1,7 @@
 """User-specified parameters for the wealth comparisons.
 
 Rates are annual decimals (0.04 means 4%). Monetary amounts are HUF.
-current_rent and initial_rent are monthly.
+current_rent and initial_rent are monthly. Letting initial_rent is net of income tax.
 """
 
 from __future__ import annotations
@@ -13,6 +13,8 @@ TRANSFER_DUTY_RATE = 0.04
 MIN_DOWN_PAYMENT_RATE = 0.10
 DEFAULT_LAWYER_ADMIN_RATE = 0.01
 DEFAULT_OCCUPANCY_RATE = 0.95
+DEFAULT_AMORTIZATION_RATE = 0.0025
+DEFAULT_REPAIRS_RATE = 0.0075
 
 MODE_RENT_VS_BUY = "rent_vs_buy"
 MODE_LET_VS_INVEST = "let_vs_invest"
@@ -25,8 +27,10 @@ class BuyingParameters:
     down_payment: float
     mortgage_length_years: int
     mortgage_interest_rate: float
-    amortization_and_repairs_rate: float
+    amortization_rate: float
+    repairs_rate: float
     lawyer_admin_rate: float = DEFAULT_LAWYER_ADMIN_RATE
+    inception_discount: float = 0.0
 
     def __post_init__(self) -> None:
         if self.purchase_price < 0:
@@ -37,10 +41,16 @@ class BuyingParameters:
             raise ValueError("down_payment cannot exceed purchase_price")
         if self.down_payment < MIN_DOWN_PAYMENT_RATE * self.purchase_price:
             raise ValueError("down_payment must be at least 10% of purchase_price")
-        if self.mortgage_length_years < 0:
-            raise ValueError("mortgage_length_years must be non-negative")
+        if self.mortgage_length_years < 1:
+            raise ValueError("mortgage_length_years must be at least 1")
+        if self.amortization_rate < 0 or self.amortization_rate >= 1:
+            raise ValueError("amortization_rate must be in [0, 1)")
+        if self.repairs_rate < 0:
+            raise ValueError("repairs_rate must be non-negative")
         if self.lawyer_admin_rate < 0:
             raise ValueError("lawyer_admin_rate must be non-negative")
+        if self.purchase_price + self.inception_discount < 0:
+            raise ValueError("inception market value cannot be negative")
 
     @property
     def transfer_duty_rate(self) -> float:
@@ -57,6 +67,11 @@ class BuyingParameters:
     @property
     def loan_amount(self) -> float:
         return self.purchase_price - self.down_payment
+
+    @property
+    def inception_market_value(self) -> float:
+        """Marked house value at purchase: price paid plus discount (minus a premium)."""
+        return self.purchase_price + self.inception_discount
 
 
 @dataclass
@@ -83,7 +98,7 @@ class LettingParameters:
             raise ValueError("occupancy_rate must be between 0 and 1")
 
     def rent_received(self, indexed_gross: float) -> float:
-        """Gross indexed rent scaled by occupancy (vacancy / turnover)."""
+        """Indexed net-of-tax rent scaled by occupancy (vacancy / turnover)."""
         return indexed_gross * self.occupancy_rate
 
 

@@ -153,14 +153,14 @@ def rent_from_index(initial_monthly: float, nominal_rent_index: list[float], mon
 
 
 def house_value_from_index(
-    purchase_price: float,
+    inception_market_value: float,
     nominal_house_index: list[float],
     month: int,
-    amortization_and_repairs_rate: float,
+    amortization_rate: float,
 ) -> float:
-    """Market value follows the nominal house index; amort/repairs remain a value haircut."""
+    """Market value follows the nominal house index; amortization is a value haircut."""
     base = index_at_year(nominal_house_index, 0)
     if base == 0:
         raise ValueError("nominal house index base must be non-zero")
-    market = purchase_price * index_at_month_linear(nominal_house_index, month) / base
-    return market * (1.0 - amortization_and_repairs_rate) ** (month / 12.0)
+    market = inception_market_value * index_at_month_linear(nominal_house_index, month) / base
+    return market * (1.0 - amortization_rate) ** (month / 12.0)

@@ -21,10 +21,12 @@ User-facing (keep at repo root):
 Implementation (do not scatter new Python at the repo root except `streamlit_app.py`):
 
 - `src/indices/` — expected inflation / real rent / real house index graphs (independent of the wealth model for now)
+- `src/analysis/` — static historical charts (realized returns; does not feed the wealth model)
 - `src/app.py` — Streamlit UI
 - `src/parameters.py` — dataclasses and constants
 - `src/mortgage.py` — fully amortizing fixed-rate mortgage
 - `src/model.py` — `WealthModel` / `WealthPoint`
+- `src/sensitivity.py` — rent-vs-buy real wealth-gap tornado (one-at-a-time)
 
 Run with: `.venv\Scripts\python.exe -m streamlit run streamlit_app.py`
 
@@ -34,9 +36,9 @@ GitHub: `https://github.com/tiszayadam/rent-vs-buy` (public). Prefer branch `mai
 
 Rates in code are **annual decimals** (`0.03` = 3%). The UI shows percents and divides by 100.
 
-**Buying** (`BuyingParameters`): `purchase_price`, `down_payment`, `mortgage_length_years`, `mortgage_interest_rate`, `amortization_and_repairs_rate`, `lawyer_admin_rate` (default 1% of purchase price, user-editable).
+**Buying** (`BuyingParameters`): `purchase_price`, `down_payment`, `mortgage_length_years`, `mortgage_interest_rate`, `amortization_rate` (default 0.25%/year value haircut), `repairs_rate` (default 0.75%/year cash on current house value), `lawyer_admin_rate` (default 1% of purchase price, user-editable), `inception_discount` (HUF; positive = paid below market, default 0). UI is million HUF.
 
-Derived: `loan_amount = purchase_price - down_payment`, `transfer_duty = purchase_price * TRANSFER_DUTY_RATE`, `lawyer_admin_cost = purchase_price * lawyer_admin_rate`.
+Derived: `loan_amount = purchase_price - down_payment`, `transfer_duty = purchase_price * TRANSFER_DUTY_RATE`, `lawyer_admin_cost = purchase_price * lawyer_admin_rate`, `inception_market_value = purchase_price + inception_discount`. Duty, lawyer, down-payment floor, and the loan use the price paid, not market value.
 
 **Renting** (`RentingParameters`, rent-vs-buy only): `deposit`, `current_rent` (monthly HUF).
 
@@ -52,33 +54,38 @@ Derived: `loan_amount = purchase_price - down_payment`, `transfer_duty = purchas
 - `MIN_DOWN_PAYMENT_RATE = 0.10`
 - `DEFAULT_LAWYER_ADMIN_RATE = 0.01` (UI default; the rate itself is editable)
 - `DEFAULT_OCCUPANCY_RATE = 0.95` (UI default for letting; the rate itself is editable)
+- `DEFAULT_AMORTIZATION_RATE = 0.0025` (UI default; editable in 0.25 pp steps)
+- `DEFAULT_REPAIRS_RATE = 0.0075` (UI default; editable in 0.25 pp steps)
 
 ## Model rules (do not drift)
 
 Positive cashflow = net outflow. Rent received on the let path reduces (or reverses) the landlord’s monthly outflow.
 
 - Month 0: house path pays down payment + transfer duty + lawyer/admin cost. Rent-vs-buy: renter pays deposit. Let-vs-invest: the cash account pays nothing. House-vs-house: each house pays its own down payment + duty + lawyer/admin. No mortgage payment and no rent yet. Lawyer/admin does not change the loan amount.
-- Months 1…N: house path pays the constant fully amortizing instalment (principal + interest, monthly rate = annual / 12) while the loan is outstanding, else 0. Rent-vs-buy: renter pays `current_rent * R_y / R_0` with `y = (month - 1) // 12`. Let-vs-invest: landlord *receives* `initial_rent * R_y / R_0 * occupancy_rate` (a constant occupancy haircut, not random vacant months); net house-path cashflow is instalment minus that rent; cash account cashflow is 0. House-vs-house: each house’s net cashflow is instalment minus its own occupancy-scaled indexed rent. `R` is the yearly nominal rent index (last value held if the horizon runs past the series).
+- Months 1…N: house path pays the constant fully amortizing instalment (principal + interest, monthly rate = annual / 12) while the loan is outstanding, else 0, **plus** repairs `house_value * repairs_rate / 12` (current marked house value; month 0 has no repairs). Rent-vs-buy: renter pays `current_rent * R_y / R_0` with `y = (month - 1) // 12` and does not pay repairs. Let-vs-invest: landlord *receives* `initial_rent * R_y / R_0 * occupancy_rate` (a constant occupancy haircut, not random vacant months); net house-path cashflow is instalment plus repairs minus that rent; cash account cashflow is 0. House-vs-house: each house’s net cashflow is instalment plus its own repairs minus its own occupancy-scaled indexed rent. `R` is the yearly nominal rent index (last value held if the horizon runs past the series).
 - Leftover: compare net outflows each stage; the cheaper path (smaller outflow / larger inflow) invests the difference. Grow existing investment balances first at that year’s equity return (`(1 + r_y)**(1/12) - 1` with `y = (month - 1) // 12`, last `r` held past the series), then add that month's leftover.
-- House value: `purchase_price * (H_m / H_0) * (1 - amortization_and_repairs) ** (month / 12)`. `H_m` is the nominal house index linearly interpolated between yearly points. Amortization/repairs are a value haircut, not a cash cost. Two-house mode uses each house’s own purchase price and amort rate on the shared index.
+- House value: `inception_market_value * (H_m / H_0) * (1 - amortization_rate) ** (month / 12)`. `H_m` is the nominal house index linearly interpolated between yearly points. A positive inception discount raises marked house value (and wealth) from month 0 by that amount; it is not extra leftover cash. Amortization is a value haircut versus the index, not cash. Repairs are cash, not a second markdown. Two-house mode uses each house’s own purchase price, inception discount, amort rate, and repairs rate on the shared index.
 - Remaining principal after `month` payments; ~0 after that house’s last payment.
 - House-path wealth = investment + house − remaining principal.
 - Rent-vs-buy other wealth = deposit (face value, not invested) + investment.
 - Let-vs-invest other wealth = investment only.
-- House-vs-house other wealth = house B investment + house B value − house B remaining principal. Horizon is `max` of the two mortgage lengths.
+- House-vs-house other wealth = house B investment + house B value − house B remaining principal. Default horizon is `max` of the two mortgage lengths. `WealthModel(scenario, horizon_months=T)` may stop earlier or continue after the last payment (instalment 0; rent-vs-buy renter still pays indexed rent).
 - The leftover engine stays nominal. The wealth chart and end metrics divide that stock by the Expected-indices CPI deflator (100 in 2027, linear between yearly points) so they are real 2027 HUF. Instalments and month-1 cashflow captions stay nominal.
 
-API: `WealthModel(scenario).at(month)` or `.timeline()`.
+API: `WealthModel(scenario).at(month)` or `.timeline()`. Optional `horizon_months` for evaluation past or before the last payment.
+
+Sensitivity (`src/sensitivity.py`): rent vs buy and buy-to-let vs invest. One-at-a-time shocks to down payment, mortgage rate, mortgage length, and rent (tenant `current_rent`, or landlord `initial_rent` with occupancy held fixed). Outcome is real 2027 HUF \(\Delta W_T = W_{\text{house path}}-W_{\text{other path}}\) at the *baseline* mortgage horizon (indices frozen). Tornado uses ±1 000 000 HUF down payment (price fixed, 10% floor), ±0.1 pp rate, ±1 year, ±10 000 HUF rent. Flip is a 1-D root of that gap. Do not mix Expected-indices paths into this panel. Not used in house-vs-house mode.
 
 ## UI conventions
 
 - Mode radio at the top of **Wealth comparison**: Rent vs buy / Buy-to-let vs invest / House A vs house B.
-- Tabs: Wealth comparison | Expected indices. Index graphs live in `src/indices/`. Realized KSH history through 2026 (rebased so 2026 = 100) is shown locked. VWCE HUF calendar-year returns are locked through 2026 (CSV 2015–2025 plus 12% YTD for 2026). Expected knots are the next five years then every five years (2027–2031, 2036, …, 2056); click a knot and use the vertical slider or its +/− buttons (0.1 pp for inflation and equity return, 1 index point for rent/house). Other expected years are linear interpolations of those knots. Rent and house plots show real and nominal. Historical inflation is implied from KSH rent real vs nominal. Leftover cash uses the expected equity-return path. The wealth model uses only the expected (post-2026) series.
+- Tabs: Wealth comparison | Expected indices | Static data. Index graphs live in `src/indices/`. Static data lives in `src/analysis/` (realized KSH/VWCE history only). Realized KSH history through 2026 (rebased so 2026 = 100) is shown locked. VWCE HUF calendar-year returns are locked through 2026 (CSV 2015–2025 plus 12% YTD for 2026). Expected knots are the next five years then every five years (2027–2031, 2036, …, 2056); click a knot and use the vertical slider or its +/− buttons (0.1 pp for inflation and equity return, 1 index point for rent/house). Other expected years are linear interpolations of those knots. Rent and house plots show real and nominal. Historical inflation is implied from KSH rent real vs nominal. Leftover cash uses the expected equity-return path. The wealth model uses only the expected (post-2026) series.
 - Parameters live on the **main page** (three columns: Buying, Renting or Letting, Investment), not a sidebar.
 - HUF **inputs** use Streamlit `st.number_input` so +/- sit inside the field (native spinbuttons). Native HTML number fields cannot show `70 000 000` grouping; captions, metrics, and the chart axis use space-separated thousands via `format_grouped`.
-- Default steps: purchase/down ±1 000 000; deposit/rent ±10 000; percents ±0.1; years ±1.
-- Defaults: purchase 70 000 000, down 15 000 000, mortgage 25 years at 3%, amort/repairs 1%, lawyer+admin 1% of purchase price, occupancy 95% (letting only), deposit 500 000, rent 250 000, equity return 8%/year (2026 YTD history 12%), inflation 3%/year, real rent/house indices 100.
+- Default steps: purchase/down ±1 000 000; inception discount ±1 million HUF; deposit/rent ±10 000; percents ±0.1 except amortization and repairs ±0.25; years ±1.
+- Defaults: purchase 70 000 000, down 15 000 000, mortgage 25 years at 5% (house B 6%), amortization 0.25%/year, repairs 0.75%/year, lawyer+admin 1% of purchase price, occupancy 95% (letting only), deposit 500 000, rent 250 000, equity return 8%/year (2026 YTD history 12%), inflation 3%/year, real rent/house indices 100.
 - Chart: real wealth vs years (2027 HUF); Plotly `separators=". "` and grouped HUF ticks. Series names follow the mode (Buying/Renting, Buy-to-let/Investment account, or House A/House B).
+- Rent vs buy and buy-to-let vs invest: a **Sensitivity** tornado and table under the wealth chart (real gap at original T; Expected indices held fixed).
 
 ## What not to do
 

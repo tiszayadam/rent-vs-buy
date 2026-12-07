@@ -7,8 +7,8 @@ class Mortgage:
     def __init__(self, principal: float, annual_interest_rate: float, length_years: int) -> None:
         if principal < 0:
             raise ValueError("principal must be non-negative")
-        if length_years < 0:
-            raise ValueError("length_years must be non-negative")
+        if length_years < 1:
+            raise ValueError("length_years must be at least 1")
         self.principal = float(principal)
         self.annual_interest_rate = float(annual_interest_rate)
         self.length_years = int(length_years)
@@ -17,7 +17,7 @@ class Mortgage:
 
     def monthly_payment(self) -> float:
         """Fixed monthly instalment (principal + interest)."""
-        if self.n_payments == 0 or self.principal == 0:
+        if self.principal == 0:
             return 0.0
         r = self.monthly_rate
         if r == 0:

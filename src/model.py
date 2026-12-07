@@ -43,6 +43,9 @@ class WealthPoint:
 class WealthModel:
     """Wealth for both paths from origination (month 0) through the last mortgage payment.
 
+    ``horizon_months`` may be shorter or longer than the loan. After the last
+    payment the instalment is zero; other cashflow rules are unchanged.
+
     In rent-vs-buy mode, ``buying_*`` is owner-occupier and ``renting_*`` is the tenant.
     In let-vs-invest mode, ``buying_*`` is the landlord and ``renting_*`` is the
     cash-only investment account (no deposit, cashflows are zero).
@@ -50,7 +53,7 @@ class WealthModel:
     both are buy-to-let investments.
     """
 
-    def __init__(self, scenario: Scenario) -> None:
+    def __init__(self, scenario: Scenario, horizon_months: int | None = None) -> None:
         self.scenario = scenario
         self.mortgage = Mortgage(
             principal=scenario.buying.loan_amount,
@@ -64,9 +67,15 @@ class WealthModel:
                 annual_interest_rate=scenario.buying_b.mortgage_interest_rate,
                 length_years=scenario.buying_b.mortgage_length_years,
             )
-            self.horizon_months = max(self.mortgage.n_payments, self.mortgage_b.n_payments)
+            default_horizon = max(self.mortgage.n_payments, self.mortgage_b.n_payments)
         else:
-            self.horizon_months = self.mortgage.n_payments
+            default_horizon = self.mortgage.n_payments
+        if horizon_months is None:
+            self.horizon_months = default_horizon
+        else:
+            if horizon_months < 0:
+                raise ValueError("horizon_months must be non-negative")
+            self.horizon_months = horizon_months
         self._timeline = self._simulate()
 
     def at(self, month: int) -> WealthPoint:
@@ -89,6 +98,19 @@ class WealthModel:
         assert renting is not None
         return self._indexed_rent(renting.current_rent, month)
 
+    def _house_value(self, buying: BuyingParameters, month: int) -> float:
+        return house_value_from_index(
+            buying.inception_market_value,
+            self.scenario.nominal_house_index,
+            month,
+            buying.amortization_rate,
+        )
+
+    def _repairs_outflow(self, buying: BuyingParameters, month: int) -> float:
+        if month <= 0:
+            return 0.0
+        return self._house_value(buying, month) * buying.repairs_rate / 12.0
+
     def _buy_to_let_cashflow(
         self,
         buying: BuyingParameters,
@@ -98,8 +120,10 @@ class WealthModel:
     ) -> float:
         if month == 0:
             return buying.down_payment + buying.transfer_duty + buying.lawyer_admin_cost
-        return _instalment(mortgage, month) - letting.rent_received(
-            self._indexed_rent(letting.initial_rent, month)
+        return (
+            _instalment(mortgage, month)
+            + self._repairs_outflow(buying, month)
+            - letting.rent_received(self._indexed_rent(letting.initial_rent, month))
         )
 
     def _cashflows(self, month: int) -> tuple[float, float]:
@@ -126,7 +150,10 @@ class WealthModel:
                 buying.down_payment + buying.transfer_duty + buying.lawyer_admin_cost,
                 renting.deposit,
             )
-        return _instalment(self.mortgage, month), self._rent(month)
+        return (
+            _instalment(self.mortgage, month) + self._repairs_outflow(buying, month),
+            self._rent(month),
+        )
 
     def _simulate(self) -> list[WealthPoint]:
         buying = self.scenario.buying
@@ -154,24 +181,14 @@ class WealthModel:
             elif leftover < 0:
                 buy_investment += -leftover
 
-            house_value = house_value_from_index(
-                buying.purchase_price,
-                self.scenario.nominal_house_index,
-                month,
-                buying.amortization_and_repairs_rate,
-            )
+            house_value = self._house_value(buying, month)
             remaining = self.mortgage.remaining_principal(month)
             buying_wealth = buy_investment + house_value - remaining
 
             house_value_b = 0.0
             remaining_b = 0.0
             if buying_b is not None and self.mortgage_b is not None:
-                house_value_b = house_value_from_index(
-                    buying_b.purchase_price,
-                    self.scenario.nominal_house_index,
-                    month,
-                    buying_b.amortization_and_repairs_rate,
-                )
+                house_value_b = self._house_value(buying_b, month)
                 remaining_b = self.mortgage_b.remaining_principal(month)
                 renting_wealth = rent_investment + house_value_b - remaining_b
             else:

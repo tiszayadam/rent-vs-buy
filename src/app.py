@@ -5,6 +5,7 @@ from __future__ import annotations
 import plotly.graph_objects as go
 import streamlit as st
 
+from analysis.tab import render_static_data_tab
 from indices.series import real_huf
 from indices.tab import (
     current_equity_return_pct,
@@ -13,9 +14,12 @@ from indices.tab import (
     render_expected_indices_tab,
 )
 from model import WealthModel
+from sensitivity import analyze
 from parameters import (
+    DEFAULT_AMORTIZATION_RATE,
     DEFAULT_LAWYER_ADMIN_RATE,
     DEFAULT_OCCUPANCY_RATE,
+    DEFAULT_REPAIRS_RATE,
     MIN_DOWN_PAYMENT_RATE,
     MODE_HOUSE_VS_HOUSE,
     MODE_LET_VS_INVEST,
@@ -39,6 +43,30 @@ def format_grouped(value: float) -> str:
     return f"-{body}" if negative else body
 
 
+MILLION_HUF = 1_000_000.0
+
+
+def render_inception_discount_millions(purchase_price: float, key: str | None = None) -> float:
+    """Positive million HUF = paid below market. Returns the discount in HUF."""
+    min_millions = -purchase_price / MILLION_HUF if purchase_price > 0 else 0.0
+    millions = st.number_input(
+        "Inception discount vs market (million HUF)",
+        min_value=float(min_millions),
+        value=0.0,
+        step=1.0,
+        format="%.0f",
+        key=key,
+    )
+    discount = float(millions) * MILLION_HUF
+    market = purchase_price + discount
+    st.caption(
+        "Positive: you paid below market; house wealth at purchase includes that gap. "
+        "Negative: a premium. Cash, duty, loan, and down payment still use the purchase price."
+    )
+    st.caption(f"Market value at purchase is {format_grouped(market)} HUF.")
+    return discount
+
+
 RENT_VS_BUY_DESCRIPTION = """
 This is a static, month-by-month comparison of two housing paths — **buying** and **renting** — from origination (month 0) through the last mortgage payment.
 
@@ -54,15 +82,14 @@ The two paths are assumed to face the same choice of housing spend at each stage
 
 - **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
-- **Each month:** a constant instalment on a fully amortizing mortgage (equal monthly payments, fixed annual rate, monthly rate = annual rate / 12). The instalment covers principal and interest, not interest only.
+- **Inception:** you may mark the house above or below the price paid (discount or premium, in million HUF). Cash outlay does not change. Month-0 wealth uses market value, so a 1 million HUF discount raises buying wealth by 1 million HUF at purchase.
+- **Each month:** a constant instalment on a fully amortizing mortgage (equal monthly payments, fixed annual rate, monthly rate = annual rate / 12), **plus** repairs as a cash outflow equal to that month’s house value times the annual repairs rate / 12. The instalment covers principal and interest, not interest only.
 
-House value at month $m$ follows the **nominal house index** $H$ from the Expected indices tab (linearly interpolated between yearly points), with amortization and repairs as a value haircut:
+House value at month $m$ follows the **nominal house index** $H$ from the Expected indices tab (linearly interpolated between yearly points), starting from inception market value (purchase price + discount). Amortization is an extra value haircut versus that index (default 0.25%/year). Repairs are cash that keeps the house on the index path (default 0.75%/year of current house value); they are not a second markdown.
 
 $$
-\\text{purchase price} \\times \\frac{H_m}{H_0} \\times (1 - \\text{amortization and repairs})^{m/12}.
+(\\text{purchase price} + \\text{inception discount}) \\times \\frac{H_m}{H_0} \\times (1 - \\text{amortization})^{m/12}.
 $$
-
-Amortization and repairs reduce house *value*; they are not a separate cash outflow.
 
 **Renting cashflows**
 
@@ -107,15 +134,14 @@ The two paths face the same cash choice at each stage. Whoever has the smaller n
 
 - **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
-- **Each month:** the constant fully amortizing mortgage instalment *minus* rent received. Rent received starts at the initial monthly rent, follows the **nominal rent index** $R$ (months 1–12 use year 0, then one step per year), and is then scaled by occupancy (default 95%) so vacancy and tenant turnover reduce income every month. If rent exceeds the instalment, that month is a net inflow.
+- **Inception:** you may mark the house above or below the price paid (discount or premium, in million HUF). Cash outlay does not change. Month-0 wealth uses market value, so a 1 million HUF discount raises buy-to-let wealth by 1 million HUF at purchase.
+- **Each month:** the constant fully amortizing mortgage instalment **plus** repairs (current house value × annual repairs rate / 12) *minus* rent received. Rent received starts at the initial monthly **net (after-tax)** rent, follows the **nominal rent index** $R$ (months 1–12 use year 0, then one step per year), and is then scaled by occupancy (default 95%) so vacancy and tenant turnover reduce income every month. Enter rent already net of income tax; the model does not deduct tax. If rent exceeds instalment plus repairs, that month is a net inflow.
 
-House value at month $m$ follows the **nominal house index** $H$ from the Expected indices tab (linearly interpolated between yearly points), with amortization and repairs as a value haircut:
+House value at month $m$ follows the **nominal house index** $H$ from the Expected indices tab (linearly interpolated between yearly points), starting from inception market value (purchase price + discount). Amortization is an extra value haircut versus that index (default 0.25%/year). Repairs are cash (default 0.75%/year of current house value), not a second markdown.
 
 $$
-\\text{purchase price} \\times \\frac{H_m}{H_0} \\times (1 - \\text{amortization and repairs})^{m/12}.
+(\\text{purchase price} + \\text{inception discount}) \\times \\frac{H_m}{H_0} \\times (1 - \\text{amortization})^{m/12}.
 $$
-
-Amortization and repairs reduce house *value*; they are not a separate cash outflow.
 
 **Investment-account cashflows**
 
@@ -160,16 +186,17 @@ The two paths face the same cash choice at each stage. Whoever has the smaller n
 
 - **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of that house’s purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
-- **Each month (while the mortgage runs):** the constant fully amortizing instalment *minus* rent received. Rent received starts at that house’s initial monthly rent, follows the **nominal rent index** $R$, and is scaled by that house’s occupancy (default 95%). If rent exceeds the instalment, that month is a net inflow.
-- **Each month (after that house’s mortgage ends):** minus occupancy-scaled rent received (a net inflow).
+- **Inception:** each house may be marked above or below the price paid. Cash outlay does not change. Month-0 wealth uses that house’s market value.
+- **Each month (while the mortgage runs):** the constant fully amortizing instalment **plus** repairs (current house value × that house’s annual repairs rate / 12) *minus* rent received. Rent received starts at that house’s initial monthly **net (after-tax)** rent, follows the **nominal rent index** $R$, and is scaled by that house’s occupancy (default 95%). Enter rent already net of income tax; the model does not deduct tax. If rent exceeds instalment plus repairs, that month is a net inflow.
+- **Each month (after that house’s mortgage ends):** repairs minus occupancy-scaled net rent received.
 
-House value at month $m$ follows the shared **nominal house index** $H$ from the Expected indices tab:
+House value at month $m$ follows the shared **nominal house index** $H$ from the Expected indices tab, starting from that house’s inception market value. Amortization is an extra value haircut versus that index; repairs are cash, not a second markdown.
 
 $$
-\\text{purchase price} \\times \\frac{H_m}{H_0} \\times (1 - \\text{amortization and repairs})^{m/12}.
+(\\text{purchase price} + \\text{inception discount}) \\times \\frac{H_m}{H_0} \\times (1 - \\text{amortization})^{m/12}.
 $$
 
-Amortization and repairs reduce house *value*; they are not a separate cash outflow. Each house has its own purchase price, mortgage, rent, occupancy, amortization rate, and lawyer/admin rate.
+Each house has its own purchase price, inception discount, mortgage, rent, occupancy, amortization rate, repairs rate, and lawyer/admin rate.
 
 **Leftover cash**
 
@@ -203,10 +230,11 @@ def render_investment_house_inputs(
     default_years: int,
     default_rate_pct: float,
     default_amort_pct: float,
+    default_repairs_pct: float,
     default_lawyer_admin_pct: float,
     default_rent: float,
     default_occupancy_pct: float,
-) -> tuple[float, float, int, float, float, float, float, float]:
+) -> tuple[float, float, float, int, float, float, float, float, float, float]:
     st.header(header)
     purchase_price = st.number_input(
         "Purchase price (HUF)",
@@ -215,6 +243,9 @@ def render_investment_house_inputs(
         step=1_000_000.0,
         format="%.0f",
         key=f"{key_prefix}_purchase",
+    )
+    inception_discount = render_inception_discount_millions(
+        purchase_price, key=f"{key_prefix}_inception_m"
     )
     min_down = MIN_DOWN_PAYMENT_RATE * purchase_price
     down_payment = st.number_input(
@@ -232,7 +263,7 @@ def render_investment_house_inputs(
     )
     mortgage_years = st.number_input(
         "Mortgage length (years)",
-        min_value=0,
+        min_value=1,
         value=default_years,
         step=1,
         key=f"{key_prefix}_years",
@@ -243,15 +274,30 @@ def render_investment_house_inputs(
         value=default_rate_pct,
         step=0.1,
         format="%.1f",
-        key=f"{key_prefix}_rate",
+        key=f"{key_prefix}_mortgage_rate",
     )
     amort_pct = st.number_input(
-        "Amortization + repairs (% of home value / year)",
+        "Amortization (% of home value / year)",
         min_value=0.0,
+        max_value=99.75,
         value=default_amort_pct,
-        step=0.1,
-        format="%.1f",
-        key=f"{key_prefix}_amort",
+        step=0.25,
+        format="%.2f",
+        key=f"{key_prefix}_amortization",
+    )
+    st.caption("Value haircut versus the house index (not a cash cost).")
+    repairs_pct = st.number_input(
+        "Repairs (% of home value / year)",
+        min_value=0.0,
+        value=default_repairs_pct,
+        step=0.25,
+        format="%.2f",
+        key=f"{key_prefix}_repairs",
+    )
+    st.caption(
+        f"Monthly repairs cash at the current purchase price is "
+        f"{format_grouped((purchase_price + inception_discount) * repairs_pct / 100 / 12)} HUF "
+        f"(scales with indexed market house value)."
     )
     lawyer_admin_pct = st.number_input(
         "Lawyer + admin (% of purchase price)",
@@ -265,7 +311,7 @@ def render_investment_house_inputs(
         f"Lawyer and admin cost is {format_grouped(purchase_price * lawyer_admin_pct / 100)} HUF."
     )
     initial_rent = st.number_input(
-        "Initial monthly rent (HUF)",
+        "Initial monthly net rent after tax (HUF)",
         min_value=0.0,
         value=default_rent,
         step=10_000.0,
@@ -282,21 +328,27 @@ def render_investment_house_inputs(
         key=f"{key_prefix}_occupancy",
     )
     st.caption(
+        "Enter rent net of income tax (for example Hungarian SZJA). "
+        "The model does not deduct tax from this amount."
+    )
+    st.caption(
         f"Rent received after occupancy is "
         f"{format_grouped(initial_rent * occupancy_pct / 100)} HUF / month "
-        f"at the initial rent (vacancy and tenant turnover)."
+        f"at the initial net rent (vacancy and tenant turnover)."
     )
     st.caption(
         f"Transfer duty (vagyonszerzési illeték) is fixed at {TRANSFER_DUTY_RATE:.0%} of purchase price "
         f"({format_grouped(purchase_price * TRANSFER_DUTY_RATE)} HUF)."
     )
-    st.caption("House value and rent follow the nominal indices on the Expected indices tab.")
+    st.caption("House value and net rent follow the nominal indices on the Expected indices tab.")
     return (
         purchase_price,
+        inception_discount,
         down_payment,
         int(mortgage_years),
         mortgage_rate_pct,
         amort_pct,
+        repairs_pct,
         lawyer_admin_pct,
         initial_rent,
         occupancy_pct,
@@ -330,10 +382,12 @@ def render_wealth_tab() -> None:
         with col_a:
             (
                 purchase_a,
+                inception_a,
                 down_a,
                 years_a,
                 rate_a_pct,
                 amort_a_pct,
+                repairs_a_pct,
                 lawyer_a_pct,
                 rent_a,
                 occupancy_a_pct,
@@ -343,8 +397,9 @@ def render_wealth_tab() -> None:
                 default_price=70_000_000.0,
                 default_down=15_000_000.0,
                 default_years=25,
-                default_rate_pct=3.0,
-                default_amort_pct=1.0,
+                default_rate_pct=5.0,
+                default_amort_pct=DEFAULT_AMORTIZATION_RATE * 100,
+                default_repairs_pct=DEFAULT_REPAIRS_RATE * 100,
                 default_lawyer_admin_pct=DEFAULT_LAWYER_ADMIN_RATE * 100,
                 default_rent=250_000.0,
                 default_occupancy_pct=DEFAULT_OCCUPANCY_RATE * 100,
@@ -352,10 +407,12 @@ def render_wealth_tab() -> None:
         with col_b:
             (
                 purchase_b,
+                inception_b,
                 down_b,
                 years_b,
                 rate_b_pct,
                 amort_b_pct,
+                repairs_b_pct,
                 lawyer_b_pct,
                 rent_b,
                 occupancy_b_pct,
@@ -365,8 +422,9 @@ def render_wealth_tab() -> None:
                 default_price=55_000_000.0,
                 default_down=12_000_000.0,
                 default_years=20,
-                default_rate_pct=4.5,
-                default_amort_pct=1.0,
+                default_rate_pct=6.0,
+                default_amort_pct=DEFAULT_AMORTIZATION_RATE * 100,
+                default_repairs_pct=DEFAULT_REPAIRS_RATE * 100,
                 default_lawyer_admin_pct=DEFAULT_LAWYER_ADMIN_RATE * 100,
                 default_rent=220_000.0,
                 default_occupancy_pct=DEFAULT_OCCUPANCY_RATE * 100,
@@ -388,6 +446,7 @@ def render_wealth_tab() -> None:
                 step=1_000_000.0,
                 format="%.0f",
             )
+            inception_discount = render_inception_discount_millions(purchase_price)
             min_down = MIN_DOWN_PAYMENT_RATE * purchase_price
             down_payment = st.number_input(
                 "Down payment (HUF)",
@@ -401,20 +460,35 @@ def render_wealth_tab() -> None:
                 f"Minimum {MIN_DOWN_PAYMENT_RATE:.0%} of purchase price "
                 f"({format_grouped(min_down)} HUF)."
             )
-            mortgage_years = st.number_input("Mortgage length (years)", min_value=0, value=25, step=1)
+            mortgage_years = st.number_input("Mortgage length (years)", min_value=1, value=25, step=1)
             mortgage_rate_pct = st.number_input(
                 "Fixed mortgage interest rate (% / year)",
                 min_value=0.0,
-                value=3.0,
+                value=5.0,
                 step=0.1,
                 format="%.1f",
+                key="buying_mortgage_rate",
             )
             amort_pct = st.number_input(
-                "Amortization + repairs (% of home value / year)",
+                "Amortization (% of home value / year)",
                 min_value=0.0,
-                value=1.0,
-                step=0.1,
-                format="%.1f",
+                max_value=99.75,
+                value=DEFAULT_AMORTIZATION_RATE * 100,
+                step=0.25,
+                format="%.2f",
+            )
+            st.caption("Value haircut versus the house index (not a cash cost).")
+            repairs_pct = st.number_input(
+                "Repairs (% of home value / year)",
+                min_value=0.0,
+                value=DEFAULT_REPAIRS_RATE * 100,
+                step=0.25,
+                format="%.2f",
+            )
+            st.caption(
+                f"Monthly repairs cash at the current purchase price is "
+                f"{format_grouped((purchase_price + inception_discount) * repairs_pct / 100 / 12)} HUF "
+                f"(scales with indexed market house value)."
             )
             lawyer_admin_pct = st.number_input(
                 "Lawyer + admin (% of purchase price)",
@@ -436,7 +510,7 @@ def render_wealth_tab() -> None:
             if mode == MODE_LET_VS_INVEST:
                 st.header("Letting")
                 initial_rent = st.number_input(
-                    "Initial monthly rent (HUF)",
+                    "Initial monthly net rent after tax (HUF)",
                     min_value=0.0,
                     value=250_000.0,
                     step=10_000.0,
@@ -451,11 +525,15 @@ def render_wealth_tab() -> None:
                     format="%.1f",
                 )
                 st.caption(
+                    "Enter rent net of income tax (for example Hungarian SZJA). "
+                    "The model does not deduct tax from this amount."
+                )
+                st.caption(
                     f"Rent received after occupancy is "
                     f"{format_grouped(initial_rent * occupancy_pct / 100)} HUF / month "
-                    f"at the initial rent (vacancy and tenant turnover)."
+                    f"at the initial net rent (vacancy and tenant turnover)."
                 )
-                st.caption("Gross rent follows the nominal rent index on the Expected indices tab.")
+                st.caption("Net rent follows the nominal rent index on the Expected indices tab.")
             else:
                 st.header("Renting")
                 deposit = st.number_input(
@@ -491,8 +569,10 @@ def render_wealth_tab() -> None:
                     down_payment=down_a,
                     mortgage_length_years=years_a,
                     mortgage_interest_rate=rate_a_pct / 100,
-                    amortization_and_repairs_rate=amort_a_pct / 100,
+                    amortization_rate=amort_a_pct / 100,
+                    repairs_rate=repairs_a_pct / 100,
                     lawyer_admin_rate=lawyer_a_pct / 100,
+                    inception_discount=inception_a,
                 ),
                 investment_return_pct=equity_return_pct,
                 nominal_house_index=house_index,
@@ -506,8 +586,10 @@ def render_wealth_tab() -> None:
                     down_payment=down_b,
                     mortgage_length_years=years_b,
                     mortgage_interest_rate=rate_b_pct / 100,
-                    amortization_and_repairs_rate=amort_b_pct / 100,
+                    amortization_rate=amort_b_pct / 100,
+                    repairs_rate=repairs_b_pct / 100,
                     lawyer_admin_rate=lawyer_b_pct / 100,
+                    inception_discount=inception_b,
                 ),
                 letting_b=LettingParameters(
                     initial_rent=rent_b,
@@ -520,8 +602,10 @@ def render_wealth_tab() -> None:
                 down_payment=down_payment,
                 mortgage_length_years=int(mortgage_years),
                 mortgage_interest_rate=mortgage_rate_pct / 100,
-                amortization_and_repairs_rate=amort_pct / 100,
+                amortization_rate=amort_pct / 100,
+                repairs_rate=repairs_pct / 100,
                 lawyer_admin_rate=lawyer_admin_pct / 100,
+                inception_discount=inception_discount,
             )
             if mode == MODE_LET_VS_INVEST:
                 scenario = Scenario(
@@ -616,7 +700,7 @@ def render_wealth_tab() -> None:
             return "outflow" if cashflow >= 0 else "inflow"
 
         st.caption(
-            f"Month-1 net cashflow (instalment − rent): "
+            f"Month-1 net cashflow (instalment + repairs − rent): "
             f"house A {format_grouped(p1.buying_cashflow)} HUF ({_flow_word(p1.buying_cashflow)}), "
             f"house B {format_grouped(p1.renting_cashflow)} HUF ({_flow_word(p1.renting_cashflow)})."
         )
@@ -625,17 +709,119 @@ def render_wealth_tab() -> None:
         if mode == MODE_LET_VS_INVEST:
             net_month_one = model.at(1).buying_cashflow
             st.caption(
-                f"Month-1 net buy-to-let cashflow (instalment − rent): "
+                f"Month-1 net buy-to-let cashflow (instalment + repairs − rent): "
                 f"{format_grouped(net_month_one)} HUF "
                 f"({'outflow' if net_month_one >= 0 else 'inflow'})."
             )
 
+    if mode in (MODE_RENT_VS_BUY, MODE_LET_VS_INVEST):
+        render_sensitivity(scenario, deflator)
+
+
+def _sensitivity_delta_text(value: float | None) -> str:
+    if value is None:
+        return "—"
+    return f"{format_grouped(value)} HUF"
+
+
+def render_sensitivity(scenario: Scenario, deflator: list[float]) -> None:
+    st.subheader("Sensitivity")
+    try:
+        report = analyze(scenario, deflator)
+    except ValueError as exc:
+        st.info(str(exc))
+        return
+
+    occupancy_note = (
+        " Occupancy is held at its current value when net (after-tax) rent is shocked."
+        if scenario.mode == MODE_LET_VS_INVEST
+        else ""
+    )
+    st.caption(
+        f"How the real wealth gap ({report.house_label} minus {report.other_label}) "
+        "at the original mortgage horizon moves when one input changes and the "
+        "Expected-indices paths stay fixed. "
+        f"A positive bar means the shock helps {report.house_label} relative to "
+        f"{report.other_label}. "
+        "Mortgage length still reports the gap at the original date T, not at the new loan’s last payment. "
+        "Flip is the value of that input that would make the gap zero, holding everything else."
+        + occupancy_note
+    )
+
+    winner = report.house_label if report.baseline_gap > 0 else report.other_label
+    if abs(report.baseline_gap) < 1.0:
+        winner = "neither (gap is ~0)"
+    st.caption(
+        f"Baseline gap at {report.month_t / 12:.0f} years: "
+        f"{format_grouped(report.baseline_gap)} HUF real 2027 "
+        f"({winner} ahead)."
+    )
+
+    rows = list(report.rows)
+    rows.sort(
+        key=lambda row: max(abs(row.minus_delta or 0.0), abs(row.plus_delta or 0.0)),
+        reverse=True,
+    )
+    labels = [row.label for row in rows]
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            y=labels,
+            x=[row.minus_delta if row.minus_delta is not None else 0.0 for row in rows],
+            name="− shock",
+            orientation="h",
+            marker_color="#9b5de5",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            y=labels,
+            x=[row.plus_delta if row.plus_delta is not None else 0.0 for row in rows],
+            name="+ shock",
+            orientation="h",
+            marker_color="#1c83e1",
+        )
+    )
+    fig.update_layout(
+        barmode="relative",
+        xaxis_title="Change in real wealth gap (2027 HUF)",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        margin=dict(t=40, b=40),
+        height=320,
+        separators=". ",
+        xaxis=dict(tickformat=",.0f"),
+        yaxis=dict(autorange="reversed"),
+    )
+    st.plotly_chart(fig, width="stretch")
+
+    lines = [
+        "| Parameter | Baseline | Shock | Δ gap − | Δ gap + | Elasticity | Flip at |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in report.rows:
+        elasticity = "—" if row.elasticity is None else f"{row.elasticity:.2f}"
+        lines.append(
+            f"| {row.label} | {row.baseline_display} | {row.shock_label} | "
+            f"{_sensitivity_delta_text(row.minus_delta)} | "
+            f"{_sensitivity_delta_text(row.plus_delta)} | {elasticity} | "
+            f"{row.breakeven_display} |"
+        )
+    st.markdown("\n".join(lines))
+    st.caption(
+        "Elasticity is (parameter / |gap|) × slope, so it is unit-free. "
+        "Leftover can switch accounts, so the gap is not always smooth."
+    )
+
 
 st.set_page_config(page_title="Rent vs buy", layout="wide")
 st.title("Rent vs buy")
-wealth_tab, indices_tab = st.tabs(["Wealth comparison", "Expected indices"])
+wealth_tab, indices_tab, static_tab = st.tabs(
+    ["Wealth comparison", "Expected indices", "Static data"]
+)
 # Index widgets first so a slider edit is visible to the wealth model on the same rerun.
 with indices_tab:
     render_expected_indices_tab()
+with static_tab:
+    render_static_data_tab()
 with wealth_tab:
     render_wealth_tab()
