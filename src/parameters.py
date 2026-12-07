@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 TRANSFER_DUTY_RATE = 0.04
 MIN_DOWN_PAYMENT_RATE = 0.10
+DEFAULT_LAWYER_ADMIN_RATE = 0.01
 
 MODE_RENT_VS_BUY = "rent_vs_buy"
 MODE_LET_VS_INVEST = "let_vs_invest"
@@ -24,6 +25,7 @@ class BuyingParameters:
     mortgage_length_years: int
     mortgage_interest_rate: float
     amortization_and_repairs_rate: float
+    lawyer_admin_rate: float = DEFAULT_LAWYER_ADMIN_RATE
 
     def __post_init__(self) -> None:
         if self.purchase_price < 0:
@@ -36,6 +38,8 @@ class BuyingParameters:
             raise ValueError("down_payment must be at least 10% of purchase_price")
         if self.mortgage_length_years < 0:
             raise ValueError("mortgage_length_years must be non-negative")
+        if self.lawyer_admin_rate < 0:
+            raise ValueError("lawyer_admin_rate must be non-negative")
 
     @property
     def transfer_duty_rate(self) -> float:
@@ -44,6 +48,10 @@ class BuyingParameters:
     @property
     def transfer_duty(self) -> float:
         return self.purchase_price * TRANSFER_DUTY_RATE
+
+    @property
+    def lawyer_admin_cost(self) -> float:
+        return self.purchase_price * self.lawyer_admin_rate
 
     @property
     def loan_amount(self) -> float:

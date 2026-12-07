@@ -14,6 +14,7 @@ from indices.tab import (
 )
 from model import WealthModel
 from parameters import (
+    DEFAULT_LAWYER_ADMIN_RATE,
     MIN_DOWN_PAYMENT_RATE,
     MODE_HOUSE_VS_HOUSE,
     MODE_LET_VS_INVEST,
@@ -50,7 +51,7 @@ The two paths are assumed to face the same choice of housing spend at each stage
 
 **Buying cashflows**
 
-- **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*). Transfer duty is a fixed 4% of purchase price. Down payment must be at least 10% of purchase price.
+- **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
 - **Each month:** a constant instalment on a fully amortizing mortgage (equal monthly payments, fixed annual rate, monthly rate = annual rate / 12). The instalment covers principal and interest, not interest only.
 
@@ -103,7 +104,7 @@ The two paths face the same cash choice at each stage. Whoever has the smaller n
 
 **Buy-to-let cashflows**
 
-- **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*). Transfer duty is a fixed 4% of purchase price. Down payment must be at least 10% of purchase price.
+- **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
 - **Each month:** the constant fully amortizing mortgage instalment *minus* rent received. Rent received starts at the initial monthly rent and then follows the **nominal rent index** $R$ (months 1–12 use year 0, then one step per year). If rent exceeds the instalment, that month is a net inflow.
 
@@ -156,7 +157,7 @@ The two paths face the same cash choice at each stage. Whoever has the smaller n
 
 **Each house’s cashflows**
 
-- **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*). Transfer duty is a fixed 4% of that house’s purchase price. Down payment must be at least 10% of purchase price.
+- **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of that house’s purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
 - **Each month (while the mortgage runs):** the constant fully amortizing instalment *minus* rent received. Rent received starts at that house’s initial monthly rent and then follows the **nominal rent index** $R$. If rent exceeds the instalment, that month is a net inflow.
 - **Each month (after that house’s mortgage ends):** minus rent received (a net inflow).
@@ -167,7 +168,7 @@ $$
 \\text{purchase price} \\times \\frac{H_m}{H_0} \\times (1 - \\text{amortization and repairs})^{m/12}.
 $$
 
-Amortization and repairs reduce house *value*; they are not a separate cash outflow. Each house has its own purchase price, mortgage, rent, and amortization rate.
+Amortization and repairs reduce house *value*; they are not a separate cash outflow. Each house has its own purchase price, mortgage, rent, amortization rate, and lawyer/admin rate.
 
 **Leftover cash**
 
@@ -201,8 +202,9 @@ def render_investment_house_inputs(
     default_years: int,
     default_rate_pct: float,
     default_amort_pct: float,
+    default_lawyer_admin_pct: float,
     default_rent: float,
-) -> tuple[float, float, int, float, float, float]:
+) -> tuple[float, float, int, float, float, float, float]:
     st.header(header)
     purchase_price = st.number_input(
         "Purchase price (HUF)",
@@ -249,6 +251,17 @@ def render_investment_house_inputs(
         format="%.1f",
         key=f"{key_prefix}_amort",
     )
+    lawyer_admin_pct = st.number_input(
+        "Lawyer + admin (% of purchase price)",
+        min_value=0.0,
+        value=default_lawyer_admin_pct,
+        step=0.1,
+        format="%.1f",
+        key=f"{key_prefix}_lawyer_admin",
+    )
+    st.caption(
+        f"Lawyer and admin cost is {format_grouped(purchase_price * lawyer_admin_pct / 100)} HUF."
+    )
     initial_rent = st.number_input(
         "Initial monthly rent (HUF)",
         min_value=0.0,
@@ -268,6 +281,7 @@ def render_investment_house_inputs(
         int(mortgage_years),
         mortgage_rate_pct,
         amort_pct,
+        lawyer_admin_pct,
         initial_rent,
     )
 
@@ -303,6 +317,7 @@ def render_wealth_tab() -> None:
                 years_a,
                 rate_a_pct,
                 amort_a_pct,
+                lawyer_a_pct,
                 rent_a,
             ) = render_investment_house_inputs(
                 "House A",
@@ -312,6 +327,7 @@ def render_wealth_tab() -> None:
                 default_years=25,
                 default_rate_pct=3.0,
                 default_amort_pct=1.0,
+                default_lawyer_admin_pct=DEFAULT_LAWYER_ADMIN_RATE * 100,
                 default_rent=250_000.0,
             )
         with col_b:
@@ -321,6 +337,7 @@ def render_wealth_tab() -> None:
                 years_b,
                 rate_b_pct,
                 amort_b_pct,
+                lawyer_b_pct,
                 rent_b,
             ) = render_investment_house_inputs(
                 "House B",
@@ -330,6 +347,7 @@ def render_wealth_tab() -> None:
                 default_years=20,
                 default_rate_pct=4.5,
                 default_amort_pct=1.0,
+                default_lawyer_admin_pct=DEFAULT_LAWYER_ADMIN_RATE * 100,
                 default_rent=220_000.0,
             )
         with inv_col:
@@ -376,6 +394,16 @@ def render_wealth_tab() -> None:
                 value=1.0,
                 step=0.1,
                 format="%.1f",
+            )
+            lawyer_admin_pct = st.number_input(
+                "Lawyer + admin (% of purchase price)",
+                min_value=0.0,
+                value=DEFAULT_LAWYER_ADMIN_RATE * 100,
+                step=0.1,
+                format="%.1f",
+            )
+            st.caption(
+                f"Lawyer and admin cost is {format_grouped(purchase_price * lawyer_admin_pct / 100)} HUF."
             )
             st.caption(
                 f"Transfer duty (vagyonszerzési illeték) is fixed at {TRANSFER_DUTY_RATE:.0%} of purchase price "
@@ -430,6 +458,7 @@ def render_wealth_tab() -> None:
                     mortgage_length_years=years_a,
                     mortgage_interest_rate=rate_a_pct / 100,
                     amortization_and_repairs_rate=amort_a_pct / 100,
+                    lawyer_admin_rate=lawyer_a_pct / 100,
                 ),
                 investment_return_pct=equity_return_pct,
                 nominal_house_index=house_index,
@@ -441,6 +470,7 @@ def render_wealth_tab() -> None:
                     mortgage_length_years=years_b,
                     mortgage_interest_rate=rate_b_pct / 100,
                     amortization_and_repairs_rate=amort_b_pct / 100,
+                    lawyer_admin_rate=lawyer_b_pct / 100,
                 ),
                 letting_b=LettingParameters(initial_rent=rent_b),
             )
@@ -451,6 +481,7 @@ def render_wealth_tab() -> None:
                 mortgage_length_years=int(mortgage_years),
                 mortgage_interest_rate=mortgage_rate_pct / 100,
                 amortization_and_repairs_rate=amort_pct / 100,
+                lawyer_admin_rate=lawyer_admin_pct / 100,
             )
             if mode == MODE_LET_VS_INVEST:
                 scenario = Scenario(

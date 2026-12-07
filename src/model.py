@@ -99,7 +99,7 @@ class WealthModel:
         month: int,
     ) -> float:
         if month == 0:
-            return buying.down_payment + buying.transfer_duty
+            return buying.down_payment + buying.transfer_duty + buying.lawyer_admin_cost
         return _instalment(mortgage, month) - self._indexed_rent(letting.initial_rent, month)
 
     def _cashflows(self, month: int) -> tuple[float, float]:
@@ -122,7 +122,10 @@ class WealthModel:
         renting = self.scenario.renting
         assert renting is not None
         if month == 0:
-            return buying.down_payment + buying.transfer_duty, renting.deposit
+            return (
+                buying.down_payment + buying.transfer_duty + buying.lawyer_admin_cost,
+                renting.deposit,
+            )
         return _instalment(self.mortgage, month), self._rent(month)
 
     def _simulate(self) -> list[WealthPoint]:
