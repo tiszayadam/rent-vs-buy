@@ -114,14 +114,14 @@ def render_static_data_tab() -> None:
     house_mean = statistics.mean(house_real)
     equity_mean = statistics.mean(equity_real)
     m1, m2, m3 = st.columns(3)
-    m1.metric("Pearson correlation", f"{corr:+.2f}")
+    m1.metric("Pearson correlation", f"{corr * 100:+.0f} %")
     m2.metric("Mean real house return", f"{house_mean:+.1f} %")
     m3.metric("Mean real equity return", f"{equity_mean:+.1f} %")
     st.caption(
         f"n = {len(years)} years ({years[0]}–{years[-1]}). "
         "A correlation near 0 or negative means the two real return series "
         "moved independently or opposite, so they diversified each other in "
-        "this sample. A correlation near +1 means they moved together. "
+        "this sample. A correlation near +100% means they moved together. "
         "This is a short Hungarian sample (Budapest houses, VWCE in HUF); "
         "it is not a forecast."
     )

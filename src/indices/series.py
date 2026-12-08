@@ -10,6 +10,8 @@ THEN_EVERY_N_YEARS = 5
 DEFAULT_INFLATION_PCT = 3.0
 DEFAULT_REAL_INDEX = 100.0
 DEFAULT_EQUITY_RETURN_PCT = 8.0
+# Successive +/- steps from the default real index (then 10 forever).
+INDEX_NUDGE_STEPS = (1, 1, 1, 2, 2, 3, 3, 3, 4, 5, 5, 10)
 
 
 def years() -> list[int]:
@@ -67,6 +69,84 @@ def interpolate_from_knots(
     for i in range(last + 1, len(out)):
         out[i] = out[last]
     return out
+
+
+def shift_level_from(
+    values: list[float],
+    start_idx: int,
+    delta: float,
+    *,
+    y_min: float | None = None,
+    y_max: float | None = None,
+) -> list[float]:
+    """Add ``delta`` to this year and every later year (index levels, not returns)."""
+    out = [float(v) for v in values]
+    if start_idx < 0 or abs(delta) < 1e-12:
+        return out
+    for i in range(start_idx, len(out)):
+        v = out[i] + delta
+        if y_min is not None:
+            v = max(float(y_min), v)
+        if y_max is not None:
+            v = min(float(y_max), v)
+        out[i] = v
+    return out
+
+
+def _index_offset_rungs(limit: float) -> list[float]:
+    """Offsets from default reachable by the accelerating +/- ladder."""
+    pos = [0.0]
+    acc = 0.0
+    i = 0
+    last_step = float(INDEX_NUDGE_STEPS[-1])
+    while acc < limit:
+        step = float(INDEX_NUDGE_STEPS[i]) if i < len(INDEX_NUDGE_STEPS) else last_step
+        acc += step
+        pos.append(acc)
+        i += 1
+    neg = [-p for p in pos[1:]]
+    return sorted(set(neg + pos))
+
+
+def next_index_level(
+    current: float,
+    origin: float,
+    direction: int,
+    *,
+    y_min: float,
+    y_max: float,
+) -> float:
+    """Next rent/house index on the +/- ladder, measured from ``origin`` (default 100)."""
+    if direction == 0:
+        return float(current)
+    offset = float(current) - float(origin)
+    span = max(abs(float(y_max) - float(origin)), abs(float(origin) - float(y_min))) + float(
+        INDEX_NUDGE_STEPS[-1]
+    )
+    rungs = _index_offset_rungs(span)
+    eps = 1e-9
+    if direction > 0:
+        above = [r for r in rungs if r > offset + eps]
+        target = above[0] if above else offset + float(INDEX_NUDGE_STEPS[-1])
+    else:
+        below = [r for r in rungs if r < offset - eps]
+        target = below[-1] if below else offset - float(INDEX_NUDGE_STEPS[-1])
+    value = float(origin) + target
+    return max(float(y_min), min(float(y_max), value))
+
+
+def index_nudge_delta(
+    current: float,
+    origin: float,
+    direction: int,
+    *,
+    y_min: float,
+    y_max: float,
+) -> float:
+    nxt = next_index_level(
+        current, origin, direction, y_min=y_min, y_max=y_max
+    )
+    return nxt - float(current)
 
 
 def default_inflation_pct() -> list[float]:

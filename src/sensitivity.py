@@ -1,15 +1,17 @@
 """One-at-a-time sensitivity of the real wealth gap.
 
-Used for rent vs buy and buy-to-let vs invest. Indices stay frozen. Evaluation
-month T is the baseline mortgage length, even when mortgage length is the
-parameter being moved.
+Used for rent vs buy and buy-to-let vs invest. Evaluation month T is the
+baseline mortgage length, even when mortgage length is the parameter being
+moved. Cash parameters are shocked with Expected-indices paths held fixed.
+Inflation and equity returns get a ±0.1 pp parallel shift; the real house
+index gets ±1 point after the 2027 base so H_m/H_0 moves.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from indices.series import real_huf
+from indices.series import inflation_deflator, nominal_index, real_huf
 from model import WealthModel
 from parameters import (
     MIN_DOWN_PAYMENT_RATE,
@@ -22,15 +24,25 @@ DOWN_SHOCK = 1_000_000.0
 RATE_SHOCK = 0.001
 YEARS_SHOCK = 1
 RENT_SHOCK = 10_000.0
+RATE_PATH_SHOCK = 0.1
+HOUSE_PATH_SHOCK = 1.0
 
 DOWN_H = 100_000.0
 RATE_H = 0.0005
 RENT_H = 1_000.0
+RATE_PATH_H = 0.05
+HOUSE_PATH_H = 0.5
 
 RATE_MAX = 0.25
 YEARS_MIN = 1
 YEARS_MAX = 50
 RENT_MAX_MULT = 20.0
+INF_FLIP_LO = -15.0
+INF_FLIP_HI = 20.0
+HOUSE_FLIP_LO = -80.0
+HOUSE_FLIP_HI = 80.0
+EQUITY_FLIP_LO = -30.0
+EQUITY_FLIP_HI = 40.0
 
 
 @dataclass(frozen=True)
@@ -94,6 +106,37 @@ def _with_tenant_rent(scenario: Scenario, rent: float) -> Scenario:
     renting = scenario.renting
     assert renting is not None
     return replace(scenario, renting=replace(renting, current_rent=max(0.0, rent)))
+
+
+def _add_parallel(values: list[float], delta: float, *, from_idx: int = 0) -> list[float]:
+    out = [float(v) for v in values]
+    start = max(0, from_idx)
+    for i in range(start, len(out)):
+        out[i] += float(delta)
+    return out
+
+
+def _path_label(values: list[float], suffix: str) -> str:
+    if not values:
+        return "—"
+    if max(values) - min(values) < 1e-6:
+        return f"{values[0]:.1f}{suffix}"
+    mean = sum(values) / len(values)
+    return f"path (mean {mean:.1f}{suffix})"
+
+
+def _parallel_flip_text(values: list[float], delta: float | None, suffix: str) -> str:
+    if delta is None:
+        return "no flip in range"
+    if values and max(values) - min(values) < 1e-6:
+        return f"{values[0] + delta:.1f}{suffix} (parallel)"
+    return f"{delta:+.1f}{suffix} parallel"
+
+
+def _mean(values: list[float]) -> float:
+    if not values:
+        return 0.0
+    return sum(values) / len(values)
 
 
 def _with_let_rent(scenario: Scenario, rent: float) -> Scenario:
@@ -161,7 +204,13 @@ def _years_root(fn, baseline_years: int) -> int | None:
     return None
 
 
-def analyze(scenario: Scenario, deflator: list[float]) -> SensitivityReport:
+def analyze(
+    scenario: Scenario,
+    deflator: list[float],
+    inflation_pct: list[float],
+    real_house_index: list[float],
+    real_rent_index: list[float],
+) -> SensitivityReport:
     if scenario.mode == MODE_RENT_VS_BUY:
         renting = scenario.renting
         assert renting is not None
@@ -185,8 +234,36 @@ def analyze(scenario: Scenario, deflator: list[float]) -> SensitivityReport:
     if month_t <= 0:
         raise ValueError("mortgage length must be at least one year for sensitivity")
 
-    def gap_of(s: Scenario) -> float:
-        return real_wealth_gap(s, deflator, month_t)
+    def gap_of(s: Scenario, prices: list[float] | None = None) -> float:
+        return real_wealth_gap(s, deflator if prices is None else prices, month_t)
+
+    def with_inflation(delta: float) -> tuple[Scenario, list[float]]:
+        shocked = _add_parallel(inflation_pct, delta)
+        return (
+            replace(
+                scenario,
+                nominal_house_index=nominal_index(real_house_index, shocked),
+                nominal_rent_index=nominal_index(real_rent_index, shocked),
+            ),
+            inflation_deflator(shocked),
+        )
+
+    def gap_inflation(delta: float) -> float:
+        shocked, prices = with_inflation(delta)
+        return gap_of(shocked, prices)
+
+    def with_house(delta: float) -> Scenario:
+        shocked_real = _add_parallel(real_house_index, delta, from_idx=1)
+        return replace(
+            scenario,
+            nominal_house_index=nominal_index(shocked_real, inflation_pct),
+        )
+
+    def with_equity(delta: float) -> Scenario:
+        return replace(
+            scenario,
+            investment_return_pct=_add_parallel(scenario.investment_return_pct, delta),
+        )
 
     baseline_gap = gap_of(scenario)
     buying = scenario.buying
@@ -341,6 +418,80 @@ def analyze(scenario: Scenario, deflator: list[float]) -> SensitivityReport:
             elasticity=_elasticity(rent, baseline_gap, rent_slope),
             breakeven_display=rent_flip_text(rent_flip),
         ),
+        SensitivityRow(
+            key="inflation",
+            label="Inflation",
+            shock_label="±0.1 pp parallel",
+            baseline_display=_path_label(inflation_pct, "% / year"),
+            minus_delta=gap_inflation(-RATE_PATH_SHOCK) - baseline_gap,
+            plus_delta=gap_inflation(RATE_PATH_SHOCK) - baseline_gap,
+            elasticity=_elasticity(
+                _mean(inflation_pct),
+                baseline_gap,
+                _central_slope(
+                    gap_inflation(-RATE_PATH_H),
+                    gap_inflation(RATE_PATH_H),
+                    RATE_PATH_H,
+                ),
+            ),
+            breakeven_display=_parallel_flip_text(
+                inflation_pct,
+                _bisect_root(gap_inflation, INF_FLIP_LO, INF_FLIP_HI),
+                "%",
+            ),
+        ),
+        SensitivityRow(
+            key="house",
+            label="House price index",
+            shock_label="±1 pt parallel (2027 base held)",
+            baseline_display=_path_label(real_house_index, ""),
+            minus_delta=gap_of(with_house(-HOUSE_PATH_SHOCK)) - baseline_gap,
+            plus_delta=gap_of(with_house(HOUSE_PATH_SHOCK)) - baseline_gap,
+            elasticity=_elasticity(
+                _mean(real_house_index),
+                baseline_gap,
+                _central_slope(
+                    gap_of(with_house(-HOUSE_PATH_H)),
+                    gap_of(with_house(HOUSE_PATH_H)),
+                    HOUSE_PATH_H,
+                ),
+            ),
+            breakeven_display=_parallel_flip_text(
+                real_house_index[1:] or real_house_index,
+                _bisect_root(
+                    lambda delta: gap_of(with_house(delta)),
+                    HOUSE_FLIP_LO,
+                    HOUSE_FLIP_HI,
+                ),
+                " pts",
+            ),
+        ),
+        SensitivityRow(
+            key="equity",
+            label="Equity return",
+            shock_label="±0.1 pp parallel",
+            baseline_display=_path_label(scenario.investment_return_pct, "% / year"),
+            minus_delta=gap_of(with_equity(-RATE_PATH_SHOCK)) - baseline_gap,
+            plus_delta=gap_of(with_equity(RATE_PATH_SHOCK)) - baseline_gap,
+            elasticity=_elasticity(
+                _mean(scenario.investment_return_pct),
+                baseline_gap,
+                _central_slope(
+                    gap_of(with_equity(-RATE_PATH_H)),
+                    gap_of(with_equity(RATE_PATH_H)),
+                    RATE_PATH_H,
+                ),
+            ),
+            breakeven_display=_parallel_flip_text(
+                scenario.investment_return_pct,
+                _bisect_root(
+                    lambda delta: gap_of(with_equity(delta)),
+                    EQUITY_FLIP_LO,
+                    EQUITY_FLIP_HI,
+                ),
+                "%",
+            ),
+        ),
     ]
     return SensitivityReport(
         month_t=month_t,
@@ -351,5 +502,17 @@ def analyze(scenario: Scenario, deflator: list[float]) -> SensitivityReport:
     )
 
 
-def analyze_rent_vs_buy(scenario: Scenario, deflator: list[float]) -> SensitivityReport:
-    return analyze(scenario, deflator)
+def analyze_rent_vs_buy(
+    scenario: Scenario,
+    deflator: list[float],
+    inflation_pct: list[float],
+    real_house_index: list[float],
+    real_rent_index: list[float],
+) -> SensitivityReport:
+    return analyze(
+        scenario,
+        deflator,
+        inflation_pct,
+        real_house_index,
+        real_rent_index,
+    )

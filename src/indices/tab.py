@@ -8,6 +8,8 @@ from indices.drag_chart import yearly_drag_chart
 from indices.historical import house_history, implied_inflation_pct, rent_history, vwce_return_history
 from indices.series import (
     DEFAULT_EQUITY_RETURN_PCT,
+    DEFAULT_INFLATION_PCT,
+    DEFAULT_REAL_INDEX,
     default_equity_return_pct,
     default_inflation_pct,
     default_real_index,
@@ -40,6 +42,16 @@ def ensure_index_state() -> None:
         if len(series) != n:
             series = (series + [fill] * n)[:n]
         st.session_state[key] = interpolate_from_knots(series, yrs)
+
+
+def current_expected_levels() -> tuple[list[float], list[float], list[float]]:
+    """Inflation % / year, real house index, and real rent index from Expected indices."""
+    ensure_index_state()
+    return (
+        list(st.session_state.expected_inflation_pct),
+        list(st.session_state.expected_real_house_index),
+        list(st.session_state.expected_real_rent_index),
+    )
 
 
 def current_nominal_paths() -> tuple[list[float], list[float]]:
@@ -94,12 +106,8 @@ def render_expected_indices_tab() -> None:
     st.subheader("Expected indices")
     st.caption(
         "Grey history is realized KSH data through 2026 (2026 = 100) and cannot be edited. "
-        "Only the next five expected years, then every fifth year, are editable knots "
-        "(2027–2031, 2036, …, 2056); years in between are linear interpolations. "
-        "Click a knot, then use the slider or +/− beside the chart to move the expected real series. "
-        "Nominal = real × cumulative inflation deflator / 100 (deflator = 100 in 2027). "
-        "Streamlit cannot drag points on the plot itself. The wealth comparison uses the "
-        "expected (post-2026) nominal rent, house, and equity-return series. "
+        "The wealth comparison uses the expected (post-2026) nominal rent, house, and "
+        "equity-return series. "
         "Equity returns are calendar-year HUF total returns (VWCE); a 2026 house/rent "
         "index level lines up with the 2025 realized stock return, so history starts in 2015. "
         "2026 YTD equity return is 12%; expected years default to 8%."
@@ -126,6 +134,7 @@ def render_expected_indices_tab() -> None:
         key="chart_expected_inflation",
         history_years=inf_hist_years,
         history_values=inf_hist_vals,
+        nudge_origin=DEFAULT_INFLATION_PCT,
     )
 
     st.markdown("**Rent index** (history locked; expected real editable)")
@@ -143,6 +152,8 @@ def render_expected_indices_tab() -> None:
         y_min=50.0,
         y_max=200.0,
         key="chart_expected_real_rent",
+        shift_tail=True,
+        nudge_origin=DEFAULT_REAL_INDEX,
         overlays=[
             (
                 "Nominal",
@@ -170,6 +181,8 @@ def render_expected_indices_tab() -> None:
         y_min=50.0,
         y_max=200.0,
         key="chart_expected_real_house",
+        shift_tail=True,
+        nudge_origin=DEFAULT_REAL_INDEX,
         overlays=[
             (
                 "Nominal",
@@ -197,5 +210,6 @@ def render_expected_indices_tab() -> None:
         y_max=40.0,
         y_suffix="%",
         key="chart_expected_equity_return",
+        nudge_origin=DEFAULT_EQUITY_RETURN_PCT,
         **equity_hist_kwargs,
     )

@@ -9,6 +9,7 @@ from analysis.tab import render_static_data_tab
 from indices.series import real_huf
 from indices.tab import (
     current_equity_return_pct,
+    current_expected_levels,
     current_nominal_paths,
     current_price_deflator,
     render_expected_indices_tab,
@@ -41,6 +42,15 @@ def format_grouped(value: float) -> str:
         int_part, frac_part = f"{magnitude:.2f}".split(".")
         body = f"{int(int_part):,}".replace(",", " ") + "." + frac_part
     return f"-{body}" if negative else body
+
+
+def wealth_ratio_pct(left: float, right: float) -> str:
+    """Larger end wealth as a percent of the smaller (100% if equal)."""
+    larger = max(left, right)
+    smaller = min(left, right)
+    if smaller <= 0:
+        return "—"
+    return f"{100.0 * larger / smaller:.1f} %"
 
 
 def render_inception_discount(purchase_price: float, key: str | None = None) -> float:
@@ -687,13 +697,11 @@ def render_wealth_tab() -> None:
         f"{other_label} real wealth at end",
         f"{format_grouped(real_other[-1])} HUF",
     )
+    m3.metric(
+        "Larger / smaller real wealth",
+        wealth_ratio_pct(real_buying[-1], real_other[-1]),
+    )
     if mode == MODE_HOUSE_VS_HOUSE:
-        assert model.mortgage_b is not None
-        m3.metric(
-            "Monthly instalments A / B",
-            f"{format_grouped(model.mortgage.monthly_payment())} / "
-            f"{format_grouped(model.mortgage_b.monthly_payment())} HUF",
-        )
         p1 = model.at(1)
         def _flow_word(cashflow: float) -> str:
             return "outflow" if cashflow >= 0 else "inflow"
@@ -703,15 +711,13 @@ def render_wealth_tab() -> None:
             f"house A {format_grouped(p1.buying_cashflow)} HUF ({_flow_word(p1.buying_cashflow)}), "
             f"house B {format_grouped(p1.renting_cashflow)} HUF ({_flow_word(p1.renting_cashflow)})."
         )
-    else:
-        m3.metric("Monthly mortgage instalment", f"{format_grouped(model.mortgage.monthly_payment())} HUF")
-        if mode == MODE_LET_VS_INVEST:
-            net_month_one = model.at(1).buying_cashflow
-            st.caption(
-                f"Month-1 net buy-to-let cashflow (instalment + repairs − rent): "
-                f"{format_grouped(net_month_one)} HUF "
-                f"({'outflow' if net_month_one >= 0 else 'inflow'})."
-            )
+    elif mode == MODE_LET_VS_INVEST:
+        net_month_one = model.at(1).buying_cashflow
+        st.caption(
+            f"Month-1 net buy-to-let cashflow (instalment + repairs − rent): "
+            f"{format_grouped(net_month_one)} HUF "
+            f"({'outflow' if net_month_one >= 0 else 'inflow'})."
+        )
 
     if mode in (MODE_RENT_VS_BUY, MODE_LET_VS_INVEST):
         render_sensitivity(scenario, deflator)
@@ -725,8 +731,11 @@ def _sensitivity_delta_text(value: float | None) -> str:
 
 def render_sensitivity(scenario: Scenario, deflator: list[float]) -> None:
     st.subheader("Sensitivity")
+    inflation_pct, real_house, real_rent = current_expected_levels()
     try:
-        report = analyze(scenario, deflator)
+        report = analyze(
+            scenario, deflator, inflation_pct, real_house, real_rent
+        )
     except ValueError as exc:
         st.info(str(exc))
         return
@@ -738,8 +747,11 @@ def render_sensitivity(scenario: Scenario, deflator: list[float]) -> None:
     )
     st.caption(
         f"How the real wealth gap ({report.house_label} minus {report.other_label}) "
-        "at the original mortgage horizon moves when one input changes and the "
-        "Expected-indices paths stay fixed. "
+        "at the original mortgage horizon moves when one input changes. "
+        "Cash inputs keep Expected-indices paths fixed. Inflation and equity return "
+        "move in parallel by ±0.1 pp; the house price index moves by ±1 index point. "
+        "Real rent stays put, and a house-index shock holds the 2027 base so later years "
+        "are 1 point higher or lower. "
         f"A positive bar means the shock helps {report.house_label} relative to "
         f"{report.other_label}. "
         "Mortgage length still reports the gap at the original date T, not at the new loan’s last payment. "
@@ -786,7 +798,7 @@ def render_sensitivity(scenario: Scenario, deflator: list[float]) -> None:
         xaxis_title="Change in real wealth gap (2027 HUF)",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
         margin=dict(t=40, b=40),
-        height=320,
+        height=420,
         separators=". ",
         xaxis=dict(tickformat=",.0f"),
         yaxis=dict(autorange="reversed"),

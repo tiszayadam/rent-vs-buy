@@ -9,7 +9,13 @@ from __future__ import annotations
 import plotly.graph_objects as go
 import streamlit as st
 
-from indices.series import editable_years, interpolate_from_knots
+from indices.series import (
+    editable_years,
+    index_nudge_delta,
+    interpolate_from_knots,
+    next_index_level,
+    shift_level_from,
+)
 
 CHART_HEIGHT = 320
 _SLIDER_TRACK_PX = 260
@@ -53,11 +59,16 @@ div[class*="_index_vbuttons"] button {{
 """
 
 
-def _nudge_slider(slider_key: str, delta: float, y_min: float, y_max: float) -> None:
-    current = float(st.session_state.get(slider_key, 0.0))
-    st.session_state[slider_key] = max(
-        float(y_min),
-        min(float(y_max), round(current + delta, 1)),
+def _nudge_index_slider(
+    slider_key: str,
+    origin: float,
+    direction: int,
+    y_min: float,
+    y_max: float,
+) -> None:
+    current = float(st.session_state.get(slider_key, origin))
+    st.session_state[slider_key] = next_index_level(
+        current, origin, direction, y_min=y_min, y_max=y_max
     )
 
 
@@ -116,6 +127,8 @@ def yearly_drag_chart(
     history_years: list[int] | None = None,
     history_values: list[float] | None = None,
     history_overlays: list[tuple[str, list[float]]] | None = None,
+    shift_tail: bool = False,
+    nudge_origin: float | None = None,
 ) -> list[float]:
     selected_key = f"{key}_selected_idx"
     knot_years = editable_years(years)
@@ -273,7 +286,23 @@ def yearly_drag_chart(
         if y_suffix:
             slider_label += f" ({y_suffix})"
         slider_key = f"{key}_slider_{year}"
-        nudge_step = 0.1 if y_suffix == "%" else 1.0
+        origin = float(nudge_origin) if nudge_origin is not None else float(values[selected])
+        plus_delta = index_nudge_delta(
+            float(values[selected]), origin, 1, y_min=y_min, y_max=y_max
+        )
+        minus_delta = index_nudge_delta(
+            float(values[selected]), origin, -1, y_min=y_min, y_max=y_max
+        )
+        if shift_tail:
+            slider_help = (
+                f"Move the {year} index level; later years shift by the same amount. "
+                "+/− steps from the default are 1, 1, 1, 2, 2, 3, 3, 3, 4, 5, 5, then 10."
+            )
+        else:
+            slider_help = (
+                f"Move the {year} knot; years in between are interpolated. "
+                "+/− steps from the default are 1, 1, 1, 2, 2, 3, 3, 3, 4, 5, 5, then 10."
+            )
         with st.container(key=f"{key}_index_vslider", width=96, height=CHART_HEIGHT):
             new_val = st.slider(
                 slider_label,
@@ -282,26 +311,39 @@ def yearly_drag_chart(
                 value=float(values[selected]),
                 step=0.1,
                 key=slider_key,
-                help=f"Move the {year} knot; years in between are interpolated",
+                help=slider_help,
                 label_visibility="collapsed",
             )
         with st.container(key=f"{key}_index_vbuttons", width=44, height=CHART_HEIGHT):
             st.button(
                 "+",
                 key=f"{key}_plus_{year}",
-                help=f"Increase {year} by {nudge_step:g}",
+                help=f"Increase {year} by {abs(plus_delta):g}",
                 use_container_width=True,
-                on_click=_nudge_slider,
-                args=(slider_key, nudge_step, y_min, y_max),
+                on_click=_nudge_index_slider,
+                args=(slider_key, origin, 1, y_min, y_max),
             )
             st.button(
                 "−",
                 key=f"{key}_minus_{year}",
-                help=f"Decrease {year} by {nudge_step:g}",
+                help=f"Decrease {year} by {abs(minus_delta):g}",
                 use_container_width=True,
-                on_click=_nudge_slider,
-                args=(slider_key, -nudge_step, y_min, y_max),
+                on_click=_nudge_index_slider,
+                args=(slider_key, origin, -1, y_min, y_max),
             )
     updated = interpolate_from_knots(values, years, knot_years)
-    updated[selected] = float(new_val)
+    delta = float(new_val) - float(updated[selected])
+    if shift_tail:
+        updated = shift_level_from(
+            updated, selected, delta, y_min=y_min, y_max=y_max
+        )
+        for knot_year in knot_years:
+            idx = years.index(knot_year)
+            if idx == selected:
+                continue
+            other_key = f"{key}_slider_{knot_year}"
+            if other_key in st.session_state:
+                st.session_state[other_key] = float(updated[idx])
+    else:
+        updated[selected] = float(new_val)
     return interpolate_from_knots(updated, years, knot_years)
