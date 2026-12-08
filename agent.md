@@ -36,7 +36,7 @@ GitHub: `https://github.com/tiszayadam/rent-vs-buy` (public). Prefer branch `mai
 
 Rates in code are **annual decimals** (`0.03` = 3%). The UI shows percents and divides by 100.
 
-**Buying** (`BuyingParameters`): `purchase_price`, `down_payment`, `mortgage_length_years`, `mortgage_interest_rate`, `amortization_rate` (default 0.25%/year value haircut), `repairs_rate` (default 0.75%/year cash on current house value), `lawyer_admin_rate` (default 1% of purchase price, user-editable), `inception_discount` (HUF; positive = paid below market, default 0). UI is million HUF.
+**Buying** (`BuyingParameters`): `purchase_price`, `down_payment`, `mortgage_length_years`, `mortgage_interest_rate`, `amortization_rate` (default 0.25%/year value haircut), `repairs_rate` (default 0.75%/year cash on current house value), `lawyer_admin_rate` (default 1% of purchase price, user-editable), `inception_discount` (HUF; positive = paid below market, default 0). UI is HUF with ±1 000 000 steps.
 
 Derived: `loan_amount = purchase_price - down_payment`, `transfer_duty = purchase_price * TRANSFER_DUTY_RATE`, `lawyer_admin_cost = purchase_price * lawyer_admin_rate`, `inception_market_value = purchase_price + inception_discount`. Duty, lawyer, down-payment floor, and the loan use the price paid, not market value.
 
@@ -82,7 +82,7 @@ Sensitivity (`src/sensitivity.py`): rent vs buy and buy-to-let vs invest. One-at
 - Tabs: Wealth comparison | Expected indices | Static data. Index graphs live in `src/indices/`. Static data lives in `src/analysis/` (realized KSH/VWCE history only). Realized KSH history through 2026 (rebased so 2026 = 100) is shown locked. VWCE HUF calendar-year returns are locked through 2026 (CSV 2015–2025 plus 12% YTD for 2026). Expected knots are the next five years then every five years (2027–2031, 2036, …, 2056); click a knot and use the vertical slider or its +/− buttons (0.1 pp for inflation and equity return, 1 index point for rent/house). Other expected years are linear interpolations of those knots. Rent and house plots show real and nominal. Historical inflation is implied from KSH rent real vs nominal. Leftover cash uses the expected equity-return path. The wealth model uses only the expected (post-2026) series.
 - Parameters live on the **main page** (three columns: Buying, Renting or Letting, Investment), not a sidebar.
 - HUF **inputs** use Streamlit `st.number_input` so +/- sit inside the field (native spinbuttons). Native HTML number fields cannot show `70 000 000` grouping; captions, metrics, and the chart axis use space-separated thousands via `format_grouped`.
-- Default steps: purchase/down ±1 000 000; inception discount ±1 million HUF; deposit/rent ±10 000; percents ±0.1 except amortization and repairs ±0.25; years ±1.
+- Default steps: purchase/down/inception ±1 000 000; deposit/rent ±10 000; percents ±0.1 except amortization and repairs ±0.25; years ±1.
 - Defaults: purchase 70 000 000, down 15 000 000, mortgage 25 years at 5% (house B 6%), amortization 0.25%/year, repairs 0.75%/year, lawyer+admin 1% of purchase price, occupancy 95% (letting only), deposit 500 000, rent 250 000, equity return 8%/year (2026 YTD history 12%), inflation 3%/year, real rent/house indices 100.
 - Chart: real wealth vs years (2027 HUF); Plotly `separators=". "` and grouped HUF ticks. Series names follow the mode (Buying/Renting, Buy-to-let/Investment account, or House A/House B).
 - Rent vs buy and buy-to-let vs invest: a **Sensitivity** tornado and table under the wealth chart (real gap at original T; Expected indices held fixed).

@@ -43,28 +43,25 @@ def format_grouped(value: float) -> str:
     return f"-{body}" if negative else body
 
 
-MILLION_HUF = 1_000_000.0
-
-
-def render_inception_discount_millions(purchase_price: float, key: str | None = None) -> float:
-    """Positive million HUF = paid below market. Returns the discount in HUF."""
-    min_millions = -purchase_price / MILLION_HUF if purchase_price > 0 else 0.0
-    millions = st.number_input(
-        "Inception discount vs market (million HUF)",
-        min_value=float(min_millions),
+def render_inception_discount(purchase_price: float, key: str | None = None) -> float:
+    """Positive HUF = paid below market. Step is 1 million HUF."""
+    min_discount = -purchase_price if purchase_price > 0 else 0.0
+    discount = st.number_input(
+        "Inception discount vs market (HUF)",
+        min_value=float(min_discount),
         value=0.0,
-        step=1.0,
+        step=1_000_000.0,
         format="%.0f",
         key=key,
     )
-    discount = float(millions) * MILLION_HUF
-    market = purchase_price + discount
+    market = purchase_price + float(discount)
     st.caption(
         "Positive: you paid below market; house wealth at purchase includes that gap. "
-        "Negative: a premium. Cash, duty, loan, and down payment still use the purchase price."
+        "Negative: a premium. Cash, duty, loan, and down payment still use the purchase price. "
+        "The +/- buttons move by 1 000 000 HUF."
     )
     st.caption(f"Market value at purchase is {format_grouped(market)} HUF.")
-    return discount
+    return float(discount)
 
 
 RENT_VS_BUY_DESCRIPTION = """
@@ -82,7 +79,7 @@ The two paths are assumed to face the same choice of housing spend at each stage
 
 - **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
-- **Inception:** you may mark the house above or below the price paid (discount or premium, in million HUF). Cash outlay does not change. Month-0 wealth uses market value, so a 1 million HUF discount raises buying wealth by 1 million HUF at purchase.
+- **Inception:** you may mark the house above or below the price paid (discount or premium, in HUF; +/- steps of 1 000 000). Cash outlay does not change. Month-0 wealth uses market value, so a 1 000 000 HUF discount raises buying wealth by 1 000 000 HUF at purchase.
 - **Each month:** a constant instalment on a fully amortizing mortgage (equal monthly payments, fixed annual rate, monthly rate = annual rate / 12), **plus** repairs as a cash outflow equal to that month’s house value times the annual repairs rate / 12. The instalment covers principal and interest, not interest only.
 
 House value at month $m$ follows the **nominal house index** $H$ from the Expected indices tab (linearly interpolated between yearly points), starting from inception market value (purchase price + discount). Amortization is an extra value haircut versus that index (default 0.25%/year). Repairs are cash that keeps the house on the index path (default 0.75%/year of current house value); they are not a second markdown.
@@ -134,7 +131,7 @@ The two paths face the same cash choice at each stage. Whoever has the smaller n
 
 - **Upfront:** down payment plus transfer duty (*vagyonszerzési illeték*) plus lawyer and admin costs. Transfer duty is a fixed 4% of purchase price. Lawyer and admin default to 1% of purchase price and are editable. Down payment must be at least 10% of purchase price.
 - **Loan:** purchase price minus down payment.
-- **Inception:** you may mark the house above or below the price paid (discount or premium, in million HUF). Cash outlay does not change. Month-0 wealth uses market value, so a 1 million HUF discount raises buy-to-let wealth by 1 million HUF at purchase.
+- **Inception:** you may mark the house above or below the price paid (discount or premium, in HUF; +/- steps of 1 000 000). Cash outlay does not change. Month-0 wealth uses market value, so a 1 000 000 HUF discount raises buy-to-let wealth by 1 000 000 HUF at purchase.
 - **Each month:** the constant fully amortizing mortgage instalment **plus** repairs (current house value × annual repairs rate / 12) *minus* rent received. Rent received starts at the initial monthly **net (after-tax)** rent, follows the **nominal rent index** $R$ (months 1–12 use year 0, then one step per year), and is then scaled by occupancy (default 95%) so vacancy and tenant turnover reduce income every month. Enter rent already net of income tax; the model does not deduct tax. If rent exceeds instalment plus repairs, that month is a net inflow.
 
 House value at month $m$ follows the **nominal house index** $H$ from the Expected indices tab (linearly interpolated between yearly points), starting from inception market value (purchase price + discount). Amortization is an extra value haircut versus that index (default 0.25%/year). Repairs are cash (default 0.75%/year of current house value), not a second markdown.
@@ -244,8 +241,8 @@ def render_investment_house_inputs(
         format="%.0f",
         key=f"{key_prefix}_purchase",
     )
-    inception_discount = render_inception_discount_millions(
-        purchase_price, key=f"{key_prefix}_inception_m"
+    inception_discount = render_inception_discount(
+        purchase_price, key=f"{key_prefix}_inception"
     )
     min_down = MIN_DOWN_PAYMENT_RATE * purchase_price
     down_payment = st.number_input(
@@ -446,7 +443,9 @@ def render_wealth_tab() -> None:
                 step=1_000_000.0,
                 format="%.0f",
             )
-            inception_discount = render_inception_discount_millions(purchase_price)
+            inception_discount = render_inception_discount(
+                purchase_price, key="buying_inception"
+            )
             min_down = MIN_DOWN_PAYMENT_RATE * purchase_price
             down_payment = st.number_input(
                 "Down payment (HUF)",
