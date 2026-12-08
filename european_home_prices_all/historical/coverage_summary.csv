@@ -1,0 +1,212 @@
+file,country_code,geography,source,source_series_id,series_type,frequency,start,end,n_obs
+BE_Belgium.csv,BE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.BE.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+BE_Belgium.csv,BE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.BE.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+BE_Belgium.csv,BE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+BE_Belgium.csv,BE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1878,2020,138
+BE_Belgium.csv,BE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1878,2020,138
+BE_Belgium.csv,BE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,134
+BE_Belgium.csv,BE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1878,2012,130
+BE_Belgium.csv,BE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1878,2012,124
+CH_Switzerland.csv,CH,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.CH.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+CH_Switzerland.csv,CH,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.CH.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+CH_Switzerland.csv,CH,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+CH_Switzerland.csv,CH,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1901,2020,120
+CH_Switzerland.csv,CH,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1901,2020,120
+CH_Switzerland.csv,CH,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+CH_Switzerland.csv,CH,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1901,2012,112
+CH_Switzerland.csv,CH,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1901,2012,112
+DE_Germany.csv,DE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.DE.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+DE_Germany.csv,DE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.DE.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+DE_Germany.csv,DE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+DE_Germany.csv,DE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1870,2020,127
+DE_Germany.csv,DE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1870,2020,127
+DE_Germany.csv,DE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+DE_Germany.csv,DE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1870,2012,119
+DE_Germany.csv,DE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1870,2012,119
+DK_Denmark.csv,DK,national,"Abildgren (2017/2024), A Chart & Data Book on the Monetary and Financial History of Denmark","D020 S030A: House price index, nationwide (one-family houses)",nominal_index,annual,1860,2017,158
+DK_Denmark.csv,DK,national,"Abildgren (2017/2024), A Chart & Data Book on the Monetary and Financial History of Denmark","D020 S032A: Consumer price index, total",deflator,annual,1860,2017,158
+DK_Denmark.csv,DK,national,"Abildgren (2017/2024), A Chart & Data Book on the Monetary and Financial History of Denmark","D020 chart col. B: Inflation-adjusted real property prices, one-family houses",real_index_official,annual,1860,2017,158
+DK_Denmark.csv,DK,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.DK.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+DK_Denmark.csv,DK,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.DK.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+DK_Denmark.csv,DK,national,"Boligokonomisk Videncenter (BVC), historical Danish house price indices (Danske Boligprisindeks 1938-2017)","Lange indeks: real price index, owner-occupied flats from 1973, whole country",real_index_official,quarterly/semiannual,1973-H1,2025-Q4,173
+DK_Denmark.csv,DK,national,"Boligokonomisk Videncenter (BVC), historical Danish house price indices (Danske Boligprisindeks 1938-2017)","Lange indeks: real price index, single-family houses from 1938, whole country",real_index_official,annual/quarterly/semiannual,1938,2025-Q4,208
+DK_Denmark.csv,DK,national,"Boligokonomisk Videncenter (BVC), historical Danish house price indices (Danske Boligprisindeks 1938-2017)","Lange indeks: real price index, single-family houses from 1950, whole country",real_index_official,annual/quarterly/semiannual,1950,2025-Q4,168
+DK_Denmark.csv,DK,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+DK_Denmark.csv,DK,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1875,2020,146
+DK_Denmark.csv,DK,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1875,2020,146
+DK_Denmark.csv,DK,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+DK_Denmark.csv,DK,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1875,2012,138
+DK_Denmark.csv,DK,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1875,2012,138
+ES_Spain.csv,ES,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.ES.N.628,nominal_index,quarterly,1971-Q1,2026-Q2,222
+ES_Spain.csv,ES,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.ES.R.628,real_index_official,quarterly,1971-Q1,2026-Q2,222
+ES_Spain.csv,ES,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+ES_Spain.csv,ES,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1971,2020,50
+ES_Spain.csv,ES,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1971,2020,50
+FI_Finland.csv,FI,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.FI.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+FI_Finland.csv,FI,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.FI.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+FI_Finland.csv,FI,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+FI_Finland.csv,FI,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1905,2020,116
+FI_Finland.csv,FI,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1905,2020,116
+FI_Finland.csv,FI,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+FI_Finland.csv,FI,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1905,2012,108
+FI_Finland.csv,FI,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1905,2012,108
+FR_France.csv,FR,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.FR.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+FR_France.csv,FR,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.FR.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+FR_France.csv,FR,national,"Friggit / CGEDD-IGEDD, long series of annual values since 1800","Series row ""Consumer price index (EUR, basis 2000)""",deflator,annual,1800,2025,226
+FR_France.csv,FR,national,"Friggit / CGEDD-IGEDD, long series of annual values since 1800","Series row ""Home price index, France (EUR, basis 2000)""",nominal_index,annual,1936,2025,90
+FR_France.csv,FR,national,"Friggit / CGEDD-IGEDD, long series of annual values since 1800","Series row ""Home price index, France (EUR, basis 2000)"" / CPI",real_index_derived,annual,1936,2025,90
+FR_France.csv,FR,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+FR_France.csv,FR,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1870,2020,151
+FR_France.csv,FR,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1870,2020,151
+FR_France.csv,FR,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+FR_France.csv,FR,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1870,2012,143
+FR_France.csv,FR,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1870,2012,143
+GB_United_Kingdom.csv,GB,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.GB.N.628,nominal_index,quarterly,1968-Q2,2026-Q2,233
+GB_United_Kingdom.csv,GB,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.GB.R.628,real_index_official,quarterly,1968-Q2,2026-Q2,233
+GB_United_Kingdom.csv,GB,national,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1",A1 col AO / A47 col D: consumer price index (preferred measure),deflator,annual,1209,2016,808
+GB_United_Kingdom.csv,GB,national,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1","A32 col D: house price index, Knoll et al. (2017)",nominal_index,annual,1899,2013,108
+GB_United_Kingdom.csv,GB,national,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1","A32 col D: house price index, Knoll et al. (2017) / CPI",real_index_derived,annual,1899,2013,108
+GB_United_Kingdom.csv,GB,national,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1","A32 col H: index of house prices, Holmans",nominal_index,annual,1934,2002,66
+GB_United_Kingdom.csv,GB,national,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1","A32 col H: index of house prices, Holmans / CPI",real_index_derived,annual,1934,2002,66
+GB_United_Kingdom.csv,GB,national,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1",A32 col M: composite house price index (Jan 2015=100); building-cost proxy before 1895,nominal_index,annual,1845,2016,172
+GB_United_Kingdom.csv,GB,national,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1",A32 col M: composite house price index (Jan 2015=100); building-cost proxy before 1895 / CPI,real_index_derived,annual,1845,2016,172
+GB_United_Kingdom.csv,GB,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+GB_United_Kingdom.csv,GB,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1899,2020,115
+GB_United_Kingdom.csv,GB,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1899,2020,115
+GB_United_Kingdom.csv,GB,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+GB_United_Kingdom.csv,GB,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1899,2012,107
+GB_United_Kingdom.csv,GB,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1899,2012,107
+IE_Ireland.csv,IE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.IE.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+IE_Ireland.csv,IE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.IE.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+IE_Ireland.csv,IE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1922,2020,99
+IE_Ireland.csv,IE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1945,2020,76
+IE_Ireland.csv,IE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1945,2020,76
+IT_Italy.csv,IT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.IT.N.628,nominal_index,quarterly,1927-Q1,2026-Q2,398
+IT_Italy.csv,IT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.IT.R.628,real_index_official,quarterly,1947-Q1,2026-Q2,318
+IT_Italy.csv,IT,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+IT_Italy.csv,IT,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1970,2020,51
+IT_Italy.csv,IT,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1970,2020,51
+NL_Netherlands.csv,NL,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.NL.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+NL_Netherlands.csv,NL,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.NL.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+NL_Netherlands.csv,NL,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+NL_Netherlands.csv,NL,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1870,2020,151
+NL_Netherlands.csv,NL,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1870,2020,151
+NL_Netherlands.csv,NL,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+NL_Netherlands.csv,NL,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1870,2012,143
+NL_Netherlands.csv,NL,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1870,2012,143
+NO_Norway.csv,NO,national,"BIS detailed residential property prices (WS_DPP), Norway long annual series (Norges Bank/Eitrheim & Erlandsen)",WS_DPP NO whole country per dwelling annual,nominal_index,annual,1819,2025,207
+NO_Norway.csv,NO,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.NO.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+NO_Norway.csv,NO,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.NO.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+NO_Norway.csv,NO,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+NO_Norway.csv,NO,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1870,2020,151
+NO_Norway.csv,NO,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1870,2020,151
+NO_Norway.csv,NO,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+NO_Norway.csv,NO,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1870,2012,143
+NO_Norway.csv,NO,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1870,2012,143
+NO_Norway.csv,NO,national,Norges Bank Historical Monetary and Financial Statistics (HMFS),"Composite HPIs col B: Total (country average, break adjusted 1997)",nominal_index,annual,1819,2023,205
+NO_Norway.csv,NO,national,Norges Bank Historical Monetary and Financial Statistics (HMFS),"Composite HPIs col B: Total (country average, break adjusted 1997) / CPI",real_index_derived,annual,1819,2017,199
+NO_Norway.csv,NO,national,Norges Bank Historical Monetary and Financial Statistics (HMFS),cpi.xlsx sheet p1_c3_table_14: CPI annual average,deflator,annual,1516,2017,502
+PT_Portugal.csv,PT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.PT.N.628,nominal_index,quarterly,1988-Q1,2026-Q2,154
+PT_Portugal.csv,PT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.PT.R.628,real_index_official,quarterly,1988-Q1,2026-Q2,154
+PT_Portugal.csv,PT,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+PT_Portugal.csv,PT,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1988,2020,33
+PT_Portugal.csv,PT,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1988,2020,33
+SE_Sweden.csv,SE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.SE.N.628,nominal_index,quarterly,1970-Q1,2026-Q2,226
+SE_Sweden.csv,SE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.SE.R.628,real_index_official,quarterly,1970-Q1,2026-Q2,226
+SE_Sweden.csv,SE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),cpi,deflator,annual,1870,2020,151
+SE_Sweden.csv,SE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom,nominal_index,annual,1875,2020,146
+SE_Sweden.csv,SE,national,Jorda-Schularick-Taylor Macrohistory Database R6 (2022),hpnom/cpi,real_index_derived,annual,1875,2020,146
+SE_Sweden.csv,SE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta cpi,deflator,annual,1870,2013,144
+SE_Sweden.csv,SE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom,nominal_index,annual,1875,2012,138
+SE_Sweden.csv,SE,national,"Knoll, Schularick & Steger (2017, AER) No Price Like Home, AER replication package",NPLH.dta hpnom/cpi,real_index_derived,annual,1875,2012,138
+SE_Sweden.csv,SE,national,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. I, ch. 8 (CPI 1290-)",Table I.A8.1: inflation index 1914=100,deflator,annual,1290,2014,725
+SE_Sweden.csv,SE,national,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson)","Table II.A3.5: Sweden, apartment buildings (1957=100)",nominal_index,annual,1957,2012,56
+SE_Sweden.csv,SE,national,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson)","Table II.A3.5: Sweden, houses (1957=100)",nominal_index,annual,1957,2012,56
+SE_Sweden.csv,SE,national,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson) + Riksbank CPI","Table II.A3.5: Sweden, apartment buildings (1957=100) / CPI",real_index_derived,annual,1957,2012,56
+SE_Sweden.csv,SE,national,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson) + Riksbank CPI","Table II.A3.5: Sweden, houses (1957=100) / CPI",real_index_derived,annual,1957,2012,56
+GB_London.csv,GB,city: London,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1","A32 col B: London house price index, Samy (2015) hedonic Fisher",nominal_index,annual,1895,1922,28
+GB_London.csv,GB,city: London,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1","A32 col B: London house price index, Samy (2015) hedonic Fisher / CPI",real_index_derived,annual,1895,1922,28
+GB_London.csv,GB,city: London,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1","A32 col C: London house price index, Samy (2015) hedonic Fisher",nominal_index,annual,1919,1939,21
+GB_London.csv,GB,city: London,"Bank of England, A Millennium of Macroeconomic Data for the UK v3.1","A32 col C: London house price index, Samy (2015) hedonic Fisher / CPI",real_index_derived,annual,1919,1939,21
+NO_Oslo.csv,NO,city: Oslo,Norges Bank Historical Monetary and Financial Statistics (HMFS),Composite HPIs col C: Oslo,nominal_index,annual,1841,2023,183
+NO_Oslo.csv,NO,city: Oslo,Norges Bank Historical Monetary and Financial Statistics (HMFS),Composite HPIs col C: Oslo / CPI,real_index_derived,annual,1841,2017,177
+NO_Bergen.csv,NO,city: Bergen,Norges Bank Historical Monetary and Financial Statistics (HMFS),Composite HPIs col D: Bergen,nominal_index,annual,1819,2023,205
+NO_Bergen.csv,NO,city: Bergen,Norges Bank Historical Monetary and Financial Statistics (HMFS),Composite HPIs col D: Bergen / CPI,real_index_derived,annual,1819,2017,199
+NO_Trondheim.csv,NO,city: Trondheim,Norges Bank Historical Monetary and Financial Statistics (HMFS),Composite HPIs col E: Trondheim,nominal_index,annual,1897,2023,127
+NO_Trondheim.csv,NO,city: Trondheim,Norges Bank Historical Monetary and Financial Statistics (HMFS),Composite HPIs col E: Trondheim / CPI,real_index_derived,annual,1897,2017,121
+NO_Kristiansand.csv,NO,city: Kristiansand,Norges Bank Historical Monetary and Financial Statistics (HMFS),Composite HPIs col F: Kristiansand,nominal_index,annual,1867,2023,157
+NO_Kristiansand.csv,NO,city: Kristiansand,Norges Bank Historical Monetary and Financial Statistics (HMFS),Composite HPIs col F: Kristiansand / CPI,real_index_derived,annual,1867,2017,151
+FR_Paris.csv,FR,city: Paris,"Eichholtz, Korevaar, Lindenthal & Tallec (2021, RFS), headline series",Paris CPI,deflator,annual,1809,1943,135
+FR_Paris.csv,FR,city: Paris,"Eichholtz, Korevaar, Lindenthal & Tallec (2021, RFS), headline series",Paris HPI,nominal_index,annual,1809,1943,135
+FR_Paris.csv,FR,city: Paris,"Eichholtz, Korevaar, Lindenthal & Tallec (2021, RFS), headline series",Paris HPI / CPI,real_index_derived,annual,1809,1943,135
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)",1840-2012 after Duon's adjustment for aging (constant currency),real_index_official,annual,1840,2012,173
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)",1840-2012 after Duon's adjustment for aging (constant currency) x CPI,nominal_index,annual,1840,2012,173
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)",1840-2012 before Duon's adjustment for aging (constant currency),real_index_official,annual,1840,2012,173
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)",1840-2012 before Duon's adjustment for aging (constant currency) x CPI,nominal_index,annual,1840,2012,173
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)",Consumer price index (spliced d'Avenel/Villa/Chabert/Levy-Leboyer/INSEE),deflator,annual,1201,2012,812
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)",D'Avenel 1200-1789 (constant currency),real_index_official,annual,1201,1789,589
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)",D'Avenel 1200-1789 (constant currency) x CPI,nominal_index,annual,1201,1789,589
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)","Duon 1790-1840 centre of Paris, before adjustment for aging (constant currency)",real_index_official,annual,1790,1840,51
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, home prices in Paris since 1200 (constant currency)","Duon 1790-1840 centre of Paris, before adjustment for aging (constant currency) x CPI",nominal_index,annual,1790,1840,51
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, long series of annual values since 1800","Series row ""Home price index, Paris (EUR, basis 2000)""",nominal_index,annual,1840,2025,186
+FR_Paris.csv,FR,city: Paris,"Friggit / CGEDD-IGEDD, long series of annual values since 1800","Series row ""Home price index, Paris (EUR, basis 2000)"" / CPI",real_index_derived,annual,1840,2025,186
+NL_Amsterdam_Herengracht.csv,NL,city: Amsterdam,"Eichholtz, Korevaar, Lindenthal & Tallec (2021, RFS), headline series",Amsterdam CPI,deflator,annual,1900,1979,80
+NL_Amsterdam_Herengracht.csv,NL,city: Amsterdam,"Eichholtz, Korevaar, Lindenthal & Tallec (2021, RFS), headline series",Amsterdam HPI,nominal_index,annual,1900,1979,80
+NL_Amsterdam_Herengracht.csv,NL,city: Amsterdam,"Eichholtz, Korevaar, Lindenthal & Tallec (2021, RFS), headline series",Amsterdam HPI / CPI,real_index_derived,annual,1900,1979,80
+NL_Amsterdam_Herengracht.csv,NL,city: Amsterdam (Herengracht and city-wide sources),"Korevaar, Eichholtz & Francke (2021, ESB), Amsterdam house price index 1620-2019 (Herengracht-based)",CPI,deflator,annual,1620,2019,400
+NL_Amsterdam_Herengracht.csv,NL,city: Amsterdam (Herengracht and city-wide sources),"Korevaar, Eichholtz & Francke (2021, ESB), Amsterdam house price index 1620-2019 (Herengracht-based)",HousePriceIndex,nominal_index,annual,1620,2019,400
+NL_Amsterdam_Herengracht.csv,NL,city: Amsterdam (Herengracht and city-wide sources),"Korevaar, Eichholtz & Francke (2021, ESB), Amsterdam house price index 1620-2019 (Herengracht-based)",RealHousePriceIndex,real_index_official,annual,1620,2019,400
+DK_Copenhagen.csv,DK,city: Copenhagen City,"Abildgren (2017/2024), A Chart & Data Book on the Monetary and Financial History of Denmark","D090 S165A: House price index, Copenhagen City",nominal_index,annual,1938,2017,80
+DK_Copenhagen.csv,DK,city: Copenhagen Suburban,"Abildgren (2017/2024), A Chart & Data Book on the Monetary and Financial History of Denmark","D090 S166A: House price index, Copenhagen Suburban",nominal_index,annual,1938,2017,80
+DK_Copenhagen.csv,DK,city: Copenhagen+Frederiksberg,"Boligokonomisk Videncenter (BVC), historical Danish house price indices (Danske Boligprisindeks 1938-2017)","Lange indeks: real price index, single-family houses from 1938, Copenhagen+Frederiksberg",real_index_official,annual/quarterly/semiannual,1938,2025-Q4,208
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson)",Table II.A3.4: nominal price index residential property,nominal_index,annual,1875,1957,83
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson)",Table II.A3.4: real price index residential property,real_index_official,annual,1875,1957,83
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson)","Table II.A3.5: Stockholm, apartment buildings (1957=100)",nominal_index,annual,1957,2012,56
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson)","Table II.A3.5: Stockholm, houses (1957=100)",nominal_index,annual,1957,2012,56
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary and Financial Statistics for Sweden vol. III, ch. 8 (Stockholm house price index 1420-2021)",Table III A8.1 col G: full nominal series 1420-2021,nominal_index,annual,1420,2021,602
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary and Financial Statistics for Sweden vol. III, ch. 8 (Stockholm house price index 1420-2021)",Table III A8.1 col H: real prices 1420-2021,real_index_official,annual,1420,2021,602
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary and Financial Statistics for Sweden vol. III, ch. 8 (Stockholm house price index 1420-2021)",Table III A8.1 segment 1420-1600 (component of full series),nominal_index,annual,1420,1600,181
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary and Financial Statistics for Sweden vol. III, ch. 8 (Stockholm house price index 1420-2021)",Table III A8.1 segment 1600-1730 (component of full series),nominal_index,annual,1600,1730,131
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary and Financial Statistics for Sweden vol. III, ch. 8 (Stockholm house price index 1420-2021)",Table III A8.1 segment 1730-1875 (component of full series),nominal_index,annual,1730,1875,146
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary and Financial Statistics for Sweden vol. III, ch. 8 (Stockholm house price index 1420-2021)",Table III A8.1 segment 1875-1957 (component of full series),nominal_index,annual,1875,1957,83
+SE_Stockholm.csv,SE,city: Stockholm,"Sveriges Riksbank, Historical Monetary and Financial Statistics for Sweden vol. III, ch. 8 (Stockholm house price index 1420-2021)",Table III A8.1 segment 1957-2021 (component of full series),nominal_index,annual,1957,2021,65
+SE_Gothenburg.csv,SE,city: Gothenburg,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 2 (Bohlin), Goteborg","Table II.A2.2: price index, residential properties (sales-price/appraisal-ratio based)",nominal_index,annual,1875,1957,83
+SE_Gothenburg.csv,SE,city: Gothenburg,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 2 (Bohlin), Goteborg","Table II.A2.3: repeat-sales index, Bailey et al. method",nominal_index,annual,1875,1957,83
+SE_Gothenburg.csv,SE,city: Gothenburg,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 2 (Bohlin), Goteborg","Table II.A2.3: repeat-sales index, Case & Shiller method",nominal_index,annual,1875,1957,83
+SE_Gothenburg.csv,SE,city: Gothenburg,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 2 (Bohlin), Goteborg + Riksbank CPI",Table II.A2.2 price index / Riksbank CPI,real_index_derived,annual,1875,1957,83
+SE_Gothenburg.csv,SE,city: Gothenburg,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson)","Table II.A3.5: Goteborg, apartment buildings (1957=100)",nominal_index,annual,1957,2012,56
+SE_Gothenburg.csv,SE,city: Gothenburg,"Sveriges Riksbank, Historical Monetary Statistics for Sweden vol. II, ch. 3 (Soderberg, Blondal, Edvinsson)","Table II.A3.5: Goteborg, houses (1957=100)",nominal_index,annual,1957,2012,56
+AT_Austria.csv,AT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.AT.N.628,nominal_index,quarterly,1986-Q3,2026-Q2,160
+AT_Austria.csv,AT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.AT.R.628,real_index_official,quarterly,1986-Q3,2026-Q2,160
+BG_Bulgaria.csv,BG,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.BG.N.628,nominal_index,quarterly,1998-Q1,2026-Q2,114
+BG_Bulgaria.csv,BG,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.BG.R.628,real_index_official,quarterly,1998-Q1,2026-Q2,114
+CY_Cyprus.csv,CY,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.CY.N.628,nominal_index,quarterly,2002-Q1,2026-Q2,98
+CY_Cyprus.csv,CY,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.CY.R.628,real_index_official,quarterly,2002-Q1,2026-Q2,98
+CZ_Czechia.csv,CZ,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.CZ.N.628,nominal_index,quarterly,2008-Q1,2026-Q2,74
+CZ_Czechia.csv,CZ,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.CZ.R.628,real_index_official,quarterly,2008-Q1,2026-Q2,74
+EE_Estonia.csv,EE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.EE.N.628,nominal_index,quarterly,2005-Q1,2026-Q2,86
+EE_Estonia.csv,EE,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.EE.R.628,real_index_official,quarterly,2005-Q1,2026-Q2,86
+GR_Greece.csv,GR,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.GR.N.628,nominal_index,quarterly,1997-Q1,2026-Q2,118
+GR_Greece.csv,GR,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.GR.R.628,real_index_official,quarterly,1997-Q1,2026-Q2,118
+HR_Croatia.csv,HR,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.HR.N.628,nominal_index,quarterly,1997-Q1,2026-Q2,118
+HR_Croatia.csv,HR,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.HR.R.628,real_index_official,quarterly,1997-Q1,2026-Q2,118
+HU_Hungary.csv,HU,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.HU.N.628,nominal_index,quarterly,1990-Q1,2026-Q2,146
+HU_Hungary.csv,HU,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.HU.R.628,real_index_official,quarterly,1992-Q1,2026-Q2,138
+IS_Iceland.csv,IS,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.IS.N.628,nominal_index,quarterly,1981-Q1,2026-Q2,182
+IS_Iceland.csv,IS,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.IS.R.628,real_index_official,quarterly,1981-Q1,2026-Q2,182
+LT_Lithuania.csv,LT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.LT.N.628,nominal_index,quarterly,1998-Q4,2026-Q2,111
+LT_Lithuania.csv,LT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.LT.R.628,real_index_official,quarterly,1998-Q4,2026-Q2,111
+LU_Luxembourg.csv,LU,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.LU.N.628,nominal_index,quarterly,2007-Q1,2026-Q2,78
+LU_Luxembourg.csv,LU,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.LU.R.628,real_index_official,quarterly,2007-Q1,2026-Q2,78
+LV_Latvia.csv,LV,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.LV.N.628,nominal_index,quarterly,2006-Q1,2026-Q2,82
+LV_Latvia.csv,LV,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.LV.R.628,real_index_official,quarterly,2006-Q1,2026-Q2,82
+MT_Malta.csv,MT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.MT.N.628,nominal_index,quarterly,2005-Q1,2026-Q2,86
+MT_Malta.csv,MT,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.MT.R.628,real_index_official,quarterly,2005-Q1,2026-Q2,86
+PL_Poland.csv,PL,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.PL.N.628,nominal_index,quarterly,2010-Q1,2026-Q2,66
+PL_Poland.csv,PL,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.PL.R.628,real_index_official,quarterly,2010-Q1,2026-Q2,66
+RO_Romania.csv,RO,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.RO.N.628,nominal_index,quarterly,2009-Q1,2026-Q2,70
+RO_Romania.csv,RO,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.RO.R.628,real_index_official,quarterly,2009-Q1,2026-Q2,70
+SI_Slovenia.csv,SI,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.SI.N.628,nominal_index,quarterly,2007-Q1,2026-Q2,78
+SI_Slovenia.csv,SI,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.SI.R.628,real_index_official,quarterly,2007-Q1,2026-Q2,78
+SK_Slovakia.csv,SK,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.SK.N.628,nominal_index,quarterly,2006-Q1,2026-Q2,82
+SK_Slovakia.csv,SK,national,"BIS selected residential property prices (WS_SPP), incl. long back-cast series",Q.SK.R.628,real_index_official,quarterly,2006-Q1,2026-Q2,82

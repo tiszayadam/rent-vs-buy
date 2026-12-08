@@ -8,6 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from indices.historical import house_history, implied_inflation_pct, vwce_return_history
+from talk.prices import budapest_vs_euro_area_real, load_price_deck, quarter_label
 
 
 def _yoy_pct(years: list[int], values: list[float]) -> tuple[list[int], list[float]]:
@@ -55,6 +56,53 @@ def paired_real_house_and_equity_returns() -> tuple[list[int], list[float], list
     return years, house, equity
 
 
+def _render_budapest_vs_euro_area() -> None:
+    st.markdown("**Real house prices** (Budapest vs euro area)")
+    try:
+        deck = load_price_deck()
+        dates, budapest, euro_area = budapest_vs_euro_area_real(deck)
+    except (FileNotFoundError, ValueError) as exc:
+        st.warning(f"House-price comparison not available: {exc}")
+        return
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=dates,
+            y=budapest,
+            name="Budapest",
+            mode="lines",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=dates,
+            y=euro_area,
+            name="Euro area",
+            mode="lines",
+        )
+    )
+    fig.add_hline(y=100, line_width=1, line_color="rgba(128,128,128,0.5)")
+    fig.update_layout(
+        xaxis_title="Quarter",
+        yaxis_title="Real index, 100 at first shared quarter",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        margin=dict(t=40, b=40),
+        hovermode="x unified",
+        height=480,
+        separators=". ",
+    )
+    st.plotly_chart(fig, width="stretch")
+    st.caption(
+        "Budapest: KSH real home-price index. "
+        "Euro area: OECD real house-price index (private-consumption deflator). "
+        f"Both rebased to 100 in {quarter_label(dates[0])}, "
+        f"through {quarter_label(dates[-1])}: "
+        f"Budapest {budapest[-1]:.0f}, euro area {euro_area[-1]:.0f}. "
+        "This compares paths, not euros per square metre. "
+        "It does not feed the wealth model."
+    )
+
+
 def render_static_data_tab() -> None:
     st.subheader("Static data")
     st.caption(
@@ -65,6 +113,7 @@ def render_static_data_tab() -> None:
         years, house_real, equity_real = paired_real_house_and_equity_returns()
     except FileNotFoundError as exc:
         st.warning(f"Historical files not found: {exc}")
+        _render_budapest_vs_euro_area()
         return
 
     st.markdown("**Real annual returns** (Budapest house vs VWCE in HUF)")
@@ -77,6 +126,7 @@ def render_static_data_tab() -> None:
 
     if len(years) < 2:
         st.info("Need at least two overlapping years to plot returns and correlation.")
+        _render_budapest_vs_euro_area()
         return
 
     fig = go.Figure()
@@ -125,3 +175,4 @@ def render_static_data_tab() -> None:
         "This is a short Hungarian sample (Budapest houses, VWCE in HUF); "
         "it is not a forecast."
     )
+    _render_budapest_vs_euro_area()
