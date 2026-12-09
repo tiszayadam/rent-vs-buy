@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import statistics
+from datetime import datetime
 
 import plotly.graph_objects as go
 import streamlit as st
 
+from analysis.europe_prices import RealChart, europe_real_charts
 from indices.historical import house_history, implied_inflation_pct, vwce_return_history
 from talk.prices import budapest_vs_euro_area_real, load_price_deck, quarter_label
 
@@ -103,6 +105,68 @@ def _render_budapest_vs_euro_area() -> None:
     )
 
 
+def _with_gaps(dates: tuple[str, ...], values: tuple[float, ...], max_gap_days: int) -> tuple[list[str | None], list[float | None]]:
+    """Break the line where the source skipped a period, so Plotly does not connect across it."""
+    xs: list[str | None] = []
+    ys: list[float | None] = []
+    previous: datetime | None = None
+    for date, value in zip(dates, values):
+        current = datetime.strptime(date, "%Y-%m-%d")
+        if previous is not None and (current - previous).days > max_gap_days:
+            xs.append(None)
+            ys.append(None)
+        xs.append(date)
+        ys.append(value)
+        previous = current
+    return xs, ys
+
+
+def _render_real_chart(chart: RealChart) -> None:
+    annual = "1990" in chart.y_title
+    max_gap_days = 500 if annual else 120
+    fig = go.Figure()
+    last_date = "1960-01-01"
+    for series in chart.series:
+        xs, ys = _with_gaps(series.dates, series.values, max_gap_days)
+        fig.add_trace(go.Scatter(x=xs, y=ys, name=series.name, mode="lines"))
+        if series.dates[-1] > last_date:
+            last_date = series.dates[-1]
+    end_year = int(last_date[:4]) + 1
+    fig.add_hline(y=100, line_width=1, line_color="rgba(128,128,128,0.5)")
+    fig.update_layout(
+        xaxis_title="Year",
+        yaxis_title=chart.y_title,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        margin=dict(t=80, b=40),
+        hovermode="x unified",
+        height=520,
+        separators=". ",
+        xaxis=dict(range=["1960-01-01", f"{end_year}-01-01"]),
+    )
+    st.plotly_chart(fig, width="stretch")
+
+
+def _render_europe_real_prices() -> None:
+    st.markdown("**Real house prices, Europe**")
+    st.caption(
+        "Each line is one real residential price index. The axis starts in 1960; "
+        "a line starts in the first period that series is published. "
+        "These charts do not feed the wealth model."
+    )
+    try:
+        charts = europe_real_charts()
+    except (FileNotFoundError, ValueError) as exc:
+        st.warning(f"European house prices not available: {exc}")
+        return
+    shown_caption: str | None = None
+    for chart in charts:
+        if chart.caption != shown_caption:
+            st.caption(chart.caption)
+            shown_caption = chart.caption
+        st.markdown(f"**{chart.title}**")
+        _render_real_chart(chart)
+
+
 def render_static_data_tab() -> None:
     st.subheader("Static data")
     st.caption(
@@ -114,6 +178,7 @@ def render_static_data_tab() -> None:
     except FileNotFoundError as exc:
         st.warning(f"Historical files not found: {exc}")
         _render_budapest_vs_euro_area()
+        _render_europe_real_prices()
         return
 
     st.markdown("**Real annual returns** (Budapest house vs VWCE in HUF)")
@@ -127,6 +192,7 @@ def render_static_data_tab() -> None:
     if len(years) < 2:
         st.info("Need at least two overlapping years to plot returns and correlation.")
         _render_budapest_vs_euro_area()
+        _render_europe_real_prices()
         return
 
     fig = go.Figure()
@@ -176,3 +242,4 @@ def render_static_data_tab() -> None:
         "it is not a forecast."
     )
     _render_budapest_vs_euro_area()
+    _render_europe_real_prices()
