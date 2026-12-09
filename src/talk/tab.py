@@ -199,7 +199,7 @@ def _slide_currency() -> None:
     _title("HUF exposure, diversification")
     _bullets(
         [
-            "Outside the eurozone, inflation tends to be higher and more volatile. In real HUF, that hurts a global equity index.",
+            "Outside the eurozone, inflation tends to be higher and more volatile. In real HUF, that hurts a global equity index if the forint weakens by less than prices rise.",
             "The home plus a fixed HUF mortgage is a hedge for that book.",
             "A weaker HUF is very good for the mortgage. It is a milder story for the house price, including in the capital.",
         ]
