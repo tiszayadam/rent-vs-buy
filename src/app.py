@@ -827,8 +827,8 @@ def render_sensitivity(scenario: Scenario, deflator: list[float]) -> None:
 
 st.set_page_config(page_title="Rent vs buy", layout="wide")
 st.title("Rent vs buy")
-wealth_tab, indices_tab, static_tab, talk_tab = st.tabs(
-    ["Wealth comparison", "Expected indices", "Static data", "Talk"]
+wealth_tab, indices_tab, static_tab, talk_tab, github_tab = st.tabs(
+    ["Wealth comparison", "Expected indices", "Static data", "Talk", "GitHub"]
 )
 # Index widgets first so a slider edit is visible to the wealth model on the same rerun.
 with indices_tab:
@@ -839,3 +839,10 @@ with wealth_tab:
     render_wealth_tab()
 with talk_tab:
     render_talk_tab()
+with github_tab:
+    st.subheader("GitHub")
+    st.markdown(
+        "This repository is public. Feel free to fork it.\n\n"
+        "[github.com/tiszayadam/rent-vs-buy]"
+        "(https://github.com/tiszayadam/rent-vs-buy)"
+    )
